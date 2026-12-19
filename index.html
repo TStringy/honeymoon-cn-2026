@@ -1,0 +1,3364 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Charlotte &amp; Nigel's Honeymoon</title>
+<meta name="claude:search" content="A pocket honeymoon companion app for a Christmas trip to Barbados that works offline once installed on a phone. Tabs cover flights and times, a hand-drawn local map with a GPS arrow back to the hotel, beaches, food, drinks and buses, a Bajan phrase guide, notes and a spend tracker. Sunset-and-ocean styling with cartoon pets and a dancing character, countdowns, fireworks and festive Christmas and birthday themes.">
+<meta name="theme-color" content="#0b3c8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Honeymoon">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:#0b3c8c;--deep:light-dark(#0b3c8c,#061633);--turq:#16b3c4;--gold:#ffc726;--coral:#ff5d73;--bg:light-dark(#ffffff,#071428);--card:light-dark(#f3f8ff,#0f2244);--line:light-dark(#d9e5f7,#1f3866);--ink:light-dark(#0c1a33,#eaf2ff);--soft:light-dark(#4a5a78,#a9bbdb);--h:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--h);line-height:1.1;margin:0 0 .4em;font-weight:600}h2{font-size:26px}h3{font-size:19px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}a{color:var(--turq)}input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;display:flex;align-items:center;gap:10px}
+#top .t{font-family:var(--h);font-size:19px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clocks{display:flex;gap:10px;font-size:12px;line-height:1.15;text-align:right}.clocks b{display:block;font-size:15px;font-family:var(--h)}
+#offline{font-size:11px;background:rgba(255,255,255,.14);border-radius:99px;padding:3px 8px;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:0 0 calc(96px + env(safe-area-inset-bottom))}
+section.page{display:none;padding:0 16px}section.page.on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+.muted{color:var(--soft);font-size:14px}.small{font-size:13px;color:var(--soft)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:light-dark(#e3f4ff,#163565);color:light-dark(#0b3c8c,#bfe2ff);margin:2px 4px 2px 0}
+.pill.coral{background:light-dark(#ffe3e8,#4a1d2a);color:light-dark(#b4243f,#ffc1cc)}.pill.gold{background:light-dark(#fff1c4,#4a3a0a);color:light-dark(#7a5800,#ffe08a)}
+.btn{border:0;border-radius:14px;padding:10px 16px;background:var(--sea);color:#fff;font-weight:800}.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.btn.coral{background:var(--coral)}.btn.gold{background:var(--gold);color:#3a2a00}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 14px}
+</style>
+<header id="top">
+  <div class="t" id="topTitle">Honeymoon in Barbados</div>
+  <span id="offline" hidden>Offline ✓</span>
+  <div class="clocks"><div>Barbados<b id="clkB">--:--</b></div><div>UK<b id="clkU">--:--</b></div></div>
+</header>
+
+<main>
+<!-- ============ HOME ============ -->
+<style>
+.hero{position:relative;margin:0 -16px;height:clamp(240px,52vh,420px);overflow:hidden;background:#1a2f7a}
+.hero .hero-art{position:absolute;inset:0;width:100%;height:100%}
+.hero .words{position:absolute;left:16px;right:16px;top:18px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hero h1{font-size:clamp(34px,9vw,52px);line-height:1.02;margin:0}
+.hero .sub{font-weight:700;font-size:17px;margin-top:6px}
+.hero .leia-spot{position:absolute;right:6px;bottom:4px;width:min(30vw,150px);display:none}
+.fest .hero .leia-spot{display:block}
+.hero .snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.flake{position:absolute;top:-30px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(480px) rotate(360deg)}}
+.cd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:14px 0}
+.cdi{border-radius:18px;padding:12px 14px;color:#fff;background:var(--sea);position:relative;overflow:hidden}
+.cdi .l{font-size:13px;font-weight:700;opacity:.92}.cdi .v{font-family:var(--h);font-size:23px;font-weight:600;line-height:1.1}.cdi .s{font-size:12px;opacity:.85}
+.cdi.c1{background:linear-gradient(135deg,#0b8a5a,#e2263a)}.cdi.c2{background:linear-gradient(135deg,#ff5d73,#ff9a62)}.cdi.c3{background:linear-gradient(135deg,#0b3c8c,#16b3c4)}.cdi.c4{background:linear-gradient(135deg,#3a2a7a,#ff5d73)}.cdi.c5{background:linear-gradient(135deg,#5a4632,#8d7a64)}
+.cdi.done .v{font-size:20px}
+.today{display:flex;gap:12px;align-items:flex-start}
+.today .ico{flex:none;width:52px;height:52px;border-radius:16px;background:var(--gold);display:grid;place-items:center;font-size:28px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.num{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.num b{font-size:15px}.num a{font-weight:800;text-decoration:none;white-space:nowrap}
+.fest-banner{display:none;margin:14px 0;border-radius:20px;padding:16px;color:#fff;text-align:center;position:relative;overflow:hidden}
+.fest .fest-banner{display:block}
+.fest-banner h2{font-size:30px;margin:0}.fest-banner .clink{width:180px;margin:4px auto 0;display:block}
+.xmas .fest-banner{background:linear-gradient(135deg,#0b6b45,#b3162c)}.bday .fest-banner{background:linear-gradient(135deg,#ff5d73,#7a3cff)}
+.clink g{transform-box:view-box}.glass-c{transform-origin:75px 132px;animation:tiltc 1.6s ease-in-out infinite}.glass-n{transform-origin:166px 132px;animation:tiltn 1.6s ease-in-out infinite}.spark{opacity:0;animation:spark 1.6s infinite;transform-origin:120px 20px}
+@keyframes tiltc{0%,100%{transform:rotate(-6deg) translateX(-8px)}45%,55%{transform:rotate(12deg) translateX(14px)}}
+@keyframes tiltn{0%,100%{transform:rotate(6deg) translateX(8px)}45%,55%{transform:rotate(-12deg) translateX(-14px)}}
+@keyframes spark{0%,40%{opacity:0;transform:scale(.3)}52%{opacity:1;transform:scale(1.2)}75%,100%{opacity:0;transform:scale(1.6)}}
+.leia .leia-bounce{animation:bounce .5s ease-in-out infinite alternate;transform-origin:100px 320px}
+.leia .leia-sway{animation:sway 1s ease-in-out infinite alternate;transform-origin:100px 230px}
+.leia .arm-l{transform-origin:64px 150px;animation:arml .5s ease-in-out infinite alternate}.leia .arm-r{transform-origin:136px 150px;animation:armr .5s ease-in-out infinite alternate}
+.leia .pony{transform-origin:122px 84px;animation:pony .5s ease-in-out infinite alternate}.leia .skirt{transform-origin:100px 208px;animation:skirt 1s ease-in-out infinite alternate}
+.leia .head{transform-origin:100px 110px;animation:headb 1s ease-in-out infinite alternate}
+@keyframes bounce{to{transform:translateY(-10px)}}@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes arml{from{transform:rotate(-8deg)}to{transform:rotate(38deg)}}@keyframes armr{from{transform:rotate(-38deg)}to{transform:rotate(8deg)}}
+@keyframes pony{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}@keyframes skirt{from{transform:skewX(-6deg)}to{transform:skewX(6deg)}}@keyframes headb{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.leia-dance{display:flex;justify-content:center;gap:4px;align-items:flex-end}.leia-dance svg.leia{width:140px}
+.leia-dance .cat{width:86px}
+.bucket li{list-style:none;display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}.bucket ul{padding:0;margin:0}
+.bucket input{width:24px;min-height:24px;height:24px;accent-color:var(--coral);flex:none}
+.bucket li.done span{text-decoration:line-through;color:var(--soft)}
+</style>
+<section class="page on" id="home">
+  <div class="hero">
+    <div id="heroArt"></div>
+    <div class="snow" id="snow"></div>
+    <div class="words"><h1 id="heroTitle">Charlotte &amp; Nigel</h1><div class="sub" id="heroSub">Just married · Barbados</div></div>
+    <div class="leia-spot" id="heroLeia"></div>
+  </div>
+
+  <div class="fest-banner" id="festBanner"></div>
+
+  <div class="cd" id="countdowns"></div>
+
+  <div class="card today" id="todayCard"></div>
+
+  <div class="card">
+    <h3>Key numbers</h3>
+    <p class="small" style="margin-top:-4px">From a UK phone, numbers starting 246 need +1 in front. Barbados emergency numbers are 211 police, 511 ambulance and 311 fire.</p>
+    <div class="nums" id="keyNums"></div>
+  </div>
+
+  <div class="card">
+    <h3>Weather this time of year</h3>
+    <div class="row" style="gap:18px">
+      <div><b style="font-family:var(--h);font-size:28px">29°</b><div class="small">daytime high</div></div>
+      <div><b style="font-family:var(--h);font-size:28px">23°</b><div class="small">at night</div></div>
+      <div><b style="font-family:var(--h);font-size:28px">28°</b><div class="small">the sea</div></div>
+      <div><b style="font-family:var(--h);font-size:28px">5:40</b><div class="small">sunset (pm)</div></div>
+    </div>
+    <p class="small" style="margin-bottom:0">The UV is very high (9), so wear factor 50 even when it's cloudy. Short tropical showers blow over in minutes. These are December averages, not a live forecast.</p>
+  </div>
+
+  <div class="card bucket">
+    <h3>Honeymoon bucket list</h3>
+    <ul id="bucket"></ul>
+  </div>
+</section>
+
+<!-- ============ FLIGHTS ============ -->
+<style>
+.leg{position:relative;padding:14px 14px 14px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin:12px 0}
+.leg::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:5px;background:var(--turq)}
+.leg.ba::before{background:#2e5c99}.leg.vs::before{background:#c8102e}
+.leg .route{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;margin:8px 0}
+.leg .ap{font-family:var(--h);font-size:30px;font-weight:600;line-height:1}.leg .tm{font-weight:800;font-size:18px}.leg .zz{font-size:12px;color:var(--soft)}
+.leg .mid{text-align:center;font-size:12px;color:var(--soft)}.leg .mid svg{width:56px;display:block;margin:0 auto}
+.leg .r{text-align:right}
+.status{font-weight:800;font-size:14px}.tip{border-left:4px solid var(--gold);padding:8px 12px;background:light-dark(#fffaf0,#2a2410);border-radius:0 12px 12px 0;margin:10px 0;font-size:15px}
+.tip.warn{border-color:var(--coral);background:light-dark(#fff2f4,#2f1520)}
+.links{display:flex;gap:8px;flex-wrap:wrap}.links a{font-size:14px;font-weight:800;text-decoration:none;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);color:var(--ink)}
+.check li{margin:4px 0}
+</style>
+<section class="page" id="flights">
+  <h2 style="margin-top:18px">Flights</h2>
+  <p class="muted" style="margin-top:-6px">All times are local to each airport. Barbados is 4 hours behind the UK.</p>
+  <div id="legs"></div>
+  <div class="card">
+    <h3>Delays and live status</h3>
+    <p class="muted" style="margin-top:0">Live delays need data or Wi-Fi. Sandals and both airports have free Wi-Fi. The airline apps are the most reliable source, and the links below go to each flight's live tracker.</p>
+    <div class="links" id="liveLinks"></div>
+  </div>
+  <div class="card">
+    <h3>Getting home to bed</h3>
+    <p>VS78 lands at <b>Manchester Terminal 2</b> at about <b>5:00am on New Year's Day</b>. Home (WA15 7ER) is only about 15 minutes away by taxi, so you could be in your own bed by around 6am.</p>
+    <div class="tip">Taxis queue outside T2 arrivals, but it's New Year's morning, so it's worth pre-booking a taxi or arranging a lift before you fly.</div>
+  </div>
+  <div class="card check">
+    <h3>Travel-day checklist</h3>
+    <ul>
+      <li>Passports, boarding passes and the Sandals booking confirmation</li>
+      <li>Fill in the <b>Barbados online immigration and customs form</b> before you land</li>
+      <li>Power: Barbados uses US-style plugs at 110V, so bring adaptors</li>
+      <li>Some US dollars or Barbados dollars for tips and taxis (US$1 = BDS$2)</li>
+      <li>Sun cream, sunglasses and swimwear in your hand luggage, because rooms aren't ready until 3pm</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ MAP ============ -->
+<style>
+#mapWrap{position:relative;margin:14px -16px 0;height:min(64vh,560px);background:light-dark(#bfe9f2,#0b2a4a);overflow:hidden;touch-action:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#map{width:100%;height:100%;display:block;cursor:grab}
+#map text{font-family:Nunito,system-ui;paint-order:stroke;stroke:light-dark(#fff,#0b2a4a);stroke-width:3px;stroke-linejoin:round}
+.mapbtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
+.mapbtns button{width:46px;height:46px;border-radius:14px;border:0;background:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.2);font-size:22px;font-weight:800}
+.filters{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}.filters button{flex:none;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);padding:6px 14px;font-weight:800;font-size:14px;min-height:40px}
+.filters button.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+#homeNav{display:flex;gap:14px;align-items:center}
+#arrow{width:84px;height:84px;flex:none;border-radius:50%;background:var(--sea);display:grid;place-items:center;transition:transform .3s}
+#arrow svg{width:46px}
+#homeDist{font-family:var(--h);font-size:30px;font-weight:600;line-height:1}
+#poiCard{display:none}
+.taxicard{background:#fff;color:#111;border-radius:20px;padding:20px;text-align:center;border:3px solid var(--gold)}
+.taxicard .big{font-family:var(--h);font-size:30px;line-height:1.1;font-weight:700}
+</style>
+<section class="page" id="mapPage">
+  <h2 style="margin-top:18px">Map</h2>
+  <div class="filters" id="filters"></div>
+  <div id="mapWrap">
+    <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="mapbtns"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zhome" aria-label="Centre on hotel">⌂</button><button id="zme" aria-label="Show where I am">◎</button></div>
+  </div>
+  <p class="small">This is a hand-drawn guide map, so the roads are simplified. The blue dot and the arrow below use your phone's GPS, which works <b>without data or Wi-Fi</b>.</p>
+  <div class="card" id="poiCard"></div>
+  <div class="card">
+    <h3>Back to Sandals</h3>
+    <div id="homeNav">
+      <div id="arrow"><svg viewBox="0 0 40 40"><path d="M20 3 L33 35 L20 27 L7 35 Z" fill="#ffc726"/></svg></div>
+      <div><div id="homeDist">—</div><div class="small" id="homeHint">Tap “Find me” to point the way home.</div></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="findMe">Find me</button><button class="btn alt" id="compassBtn">Use compass</button><button class="btn gold" id="taxiBtn">Show a taxi driver</button></div>
+  </div>
+  <div class="card" id="taxiCardWrap" hidden>
+    <div class="taxicard">
+      <div class="small" style="color:#555">Please take us to</div>
+      <div class="big">Sandals Barbados</div>
+      <div style="font-size:20px;font-weight:700">Dover, St Lawrence Gap<br>Christ Church</div>
+      <div style="margin-top:8px;font-size:16px">Front desk <b>246-620-3600</b></div>
+      <div style="margin-top:8px;font-size:14px;color:#555">Please agree the fare before we set off. Thank you!</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPLORE ============ -->
+<style>
+.place{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.place:last-child{border-bottom:0}
+.place .dot{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;grid-row:span 2}
+.place h4{margin:0;font-size:17px;font-family:var(--h);font-weight:600}.place p{margin:0;font-size:15px}
+.place .meta{grid-column:2;font-size:13px;color:var(--soft)}
+.tabsx{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:12px 0 4px;position:sticky;top:calc(env(safe-area-inset-top) + 52px);background:var(--bg);z-index:5}
+.tabsx button{flex:none;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);padding:6px 14px;font-weight:800;font-size:14px;min-height:40px}.tabsx button.on{background:var(--coral);border-color:var(--coral);color:#fff}
+</style>
+<section class="page" id="explore">
+  <h2 style="margin-top:18px">Explore</h2>
+  <p class="muted" style="margin-top:-6px">Distances are from Sandals Barbados as the crow flies. Everything at Sandals is included, and you can use Sandals Royal Barbados next door too.</p>
+  <div class="tabsx" id="exTabs"></div>
+  <div id="exList"></div>
+</section>
+
+<!-- ============ BAJAN ============ -->
+<style>
+.phr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.phr b{font-family:var(--h);font-size:20px;font-weight:600}.phr span{grid-column:1;color:var(--soft);font-size:15px}
+.phr button{grid-row:span 2;grid-column:2;width:46px;height:46px;border-radius:50%;border:0;background:var(--turq);color:#fff;font-size:18px}
+.quiz{text-align:center}.quiz .q{font-family:var(--h);font-size:30px;margin:8px 0 14px}
+.quiz .opts{display:grid;gap:8px}.quiz .opts button{border-radius:14px;border:1.5px solid var(--line);background:var(--bg);padding:10px;font-weight:700}
+.quiz .opts button.right{background:#1fa66a;color:#fff;border-color:#1fa66a}.quiz .opts button.wrong{background:var(--coral);color:#fff;border-color:var(--coral)}
+</style>
+<section class="page" id="bajan">
+  <h2 style="margin-top:18px">Talk Bajan</h2>
+  <p class="muted" style="margin-top:-6px">Everyone speaks English, but Bajans have their own lively dialect. Always start with a "Good morning" or "Good afternoon" before asking anything, because it's considered rude not to. Tap ▶ to hear a phrase.</p>
+  <div class="card quiz" id="quiz"></div>
+  <div class="card" id="phrases"></div>
+</section>
+
+<!-- ============ NOTES & SPEND ============ -->
+<style>
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+.tot div{border-radius:16px;padding:12px;background:var(--sea);color:#fff}.tot div:nth-child(2){background:var(--coral)}.tot div:nth-child(3){background:#1fa66a}
+.tot b{font-family:var(--h);font-size:26px;display:block;line-height:1.1}
+.bars .b{display:grid;grid-template-columns:7em 1fr auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bars .b i{display:block;height:12px;border-radius:6px;background:var(--turq)}
+.ent{display:grid;grid-template-columns:1fr auto auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.ent .x{width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:var(--soft);font-size:20px}
+.ent .sub{grid-column:1/-1;font-size:13px;color:var(--soft);margin-top:-4px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}.seg button{flex:1;border:0;background:transparent;font-weight:800;min-height:42px;padding:0 6px;font-size:15px}.seg button.on{background:var(--sea);color:#fff}
+.note{padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);margin:8px 0;white-space:pre-wrap}
+.note .nm{display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}
+</style>
+<section class="page" id="notes">
+  <h2 style="margin-top:18px">Notes &amp; spend</h2>
+  <div class="card">
+    <h3>Holiday spending</h3>
+    <div class="tot" id="totals"></div>
+    <form class="form" id="spendForm" style="margin-top:14px">
+      <input id="spAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Amount" required aria-label="Amount">
+      <select id="spCur" aria-label="Currency"><option value="BBD">BDS $</option><option value="USD">US $</option><option value="GBP">£</option></select>
+      <select id="spCat" aria-label="Category"></select>
+      <input id="spWhat" placeholder="What for?" aria-label="What for">
+      <div class="seg" id="spWho"><button type="button" data-v="Charlotte" class="on">Charlotte</button><button type="button" data-v="Nigel">Nigel</button></div>
+      <button class="btn coral" type="submit">Add</button>
+    </form>
+    <div class="bars" id="bars" style="margin-top:12px"></div>
+    <div id="spendList"></div>
+    <p class="small">Rate used: £1 = BDS$<span id="rateShow"></span> (US$1 = BDS$2, fixed). <button class="btn alt" id="rateBtn" style="min-height:36px;padding:4px 10px;font-size:13px">Change rate</button></p>
+  </div>
+  <div class="card">
+    <h3>Notes &amp; memories</h3>
+    <textarea id="noteTxt" rows="3" placeholder="Room number, a restaurant you loved, the taxi driver's number…" aria-label="New note"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" id="noteAdd">Save note</button></div>
+    <div id="noteList"></div>
+  </div>
+  <div class="card">
+    <h3>Settings &amp; surprises</h3>
+    <div class="row"><label class="row grow" style="gap:8px"><input type="checkbox" id="optCats" style="width:24px;min-height:24px" checked> Rare visits from Luna &amp; Olive (Leia &amp; Tom's cats)</label></div>
+    <div class="row"><label class="row grow" style="gap:8px"><input type="checkbox" id="optDrinks" style="width:24px;min-height:24px" checked> Drinks reminders</label></div>
+    <details style="margin-top:10px"><summary style="font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center">Preview the surprises</summary>
+      <div class="row" style="margin-top:8px">
+        <button class="btn alt" data-prev="xmas">Christmas Day</button><button class="btn alt" data-prev="bdayC">Charlotte's birthday</button><button class="btn alt" data-prev="bdayN">Nigel's birthday</button><button class="btn alt" data-prev="nye">New Year</button><button class="btn alt" data-prev="off">Normal day</button>
+        <button class="btn alt" id="pvCat">A cat peek</button><button class="btn alt" id="pvDrink">A drinks pop-up</button><button class="btn alt" id="pvFw">Fireworks</button>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============ INSTALL / HELP ============ -->
+<style>
+#qr{width:220px;height:220px;margin:0 auto;background:#fff;padding:10px;border-radius:16px}
+#qr svg{width:100%;height:100%;display:block}
+.steps{counter-reset:s;padding:0;margin:0}.steps li{list-style:none;counter-increment:s;position:relative;padding:8px 0 8px 46px;border-bottom:1px dashed var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:32px;height:32px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;display:grid;place-items:center}
+.ios-share{display:inline-block;width:20px;height:20px;vertical-align:-4px}
+.plat{border:2px solid transparent}.plat.me{border-color:var(--gold)}
+#readyState{font-weight:800}
+</style>
+<section class="page" id="install">
+  <h2 style="margin-top:18px">Put this app on your phone</h2>
+  <div class="card" style="text-align:center">
+    <div id="qr"></div>
+    <p class="small" id="qrUrl" style="word-break:break-all"></p>
+    <p id="readyState" class="muted">Checking offline status…</p>
+    <button class="btn coral" id="installBtn" hidden>Install app</button>
+  </div>
+  <div class="card plat" id="platIos">
+    <h3>Charlotte · iPhone</h3>
+    <ol class="steps">
+      <li>Point the iPhone <b>Camera</b> at the QR code above and tap the yellow link. It must open in <b>Safari</b>.</li>
+      <li>Wait a few seconds until this page says <b>"Ready to use offline ✓"</b>.</li>
+      <li>Tap the <b>Share</b> button <svg class="ios-share" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5" stroke="currentColor" stroke-width="2" fill="none"/><rect x="4" y="11" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2" fill="none"/></svg> at the bottom of the screen (the square with an arrow).</li>
+      <li>Scroll down and tap <b>"Add to Home Screen"</b>, then tap <b>Add</b>.</li>
+      <li>Open the new <b>Honeymoon</b> icon once while you still have Wi-Fi. After that it works in Airplane Mode.</li>
+    </ol>
+  </div>
+  <div class="card plat" id="platAnd">
+    <h3>Nigel · Android</h3>
+    <ol class="steps">
+      <li>Open the <b>Camera</b> (or Google Lens), point it at the QR code and tap the link so it opens in <b>Chrome</b>.</li>
+      <li>Wait until this page says <b>"Ready to use offline ✓"</b>.</li>
+      <li>Tap the <b>Install app</b> button above if you see it. If not, tap Chrome's <b>⋮</b> menu (top right), then <b>"Add to Home screen"</b> or <b>"Install app"</b>.</li>
+      <li>Tap <b>Install</b> (or <b>Add</b>) to confirm.</li>
+      <li>Open the new <b>Honeymoon</b> icon once on Wi-Fi. After that it works without signal.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>Good to know</h3>
+    <p style="margin-top:0">Notes and spending are saved on each phone separately, so they don't sync between the two of you. Everything else, including the map, phrases, countdowns and surprises, works with no signal at all.</p>
+  </div>
+</section>
+</main>
+
+<!-- ============ TAB BAR ============ -->
+<style>
+nav#tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav#tabs button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:800;color:var(--soft);padding:4px 0;min-height:52px}
+nav#tabs button svg{width:24px;height:24px}
+nav#tabs button.on{color:var(--coral)}
+</style>
+<nav id="tabs" aria-label="Sections"></nav>
+
+<!-- ============ OVERLAYS ============ -->
+<style>
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
+.peek{position:fixed;z-index:55;width:130px;transition:transform .9s cubic-bezier(.3,1.4,.5,1);cursor:pointer}
+.peek.b{bottom:-6px;transform:translateY(110%)}.peek.b.in{transform:translateY(18%)}
+.peek.l{left:-6px;transform:rotate(90deg) translateY(110%)}.peek.l.in{transform:rotate(90deg) translateY(22%)}
+.peek.r{right:-6px;transform:rotate(-90deg) translateY(110%)}.peek.r.in{transform:rotate(-90deg) translateY(22%)}
+.peek .bubble{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#fff;color:#222;font-weight:800;font-size:13px;padding:6px 10px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.peek.l .bubble,.peek.r .bubble{display:none}
+.cat .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 4s infinite}
+.cat .pupils{animation:look 5s ease-in-out infinite}
+@keyframes blink{0%,46%,54%,100%{transform:scaleY(0)}50%{transform:scaleY(1)}}
+@keyframes look{0%,30%{transform:translate(0,0)}40%,60%{transform:translate(-3px,1px)}70%,100%{transform:translate(3px,0)}}
+.cat .ear-l{transform-origin:40px 50px;animation:twitch 6s infinite}@keyframes twitch{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-10deg)}96%{transform:rotate(4deg)}}
+#pop{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(5,15,35,.55);padding:20px}
+#pop.on{display:flex}
+#pop .box{background:var(--bg);border-radius:26px;max-width:360px;width:100%;padding:22px;text-align:center;animation:popin .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes popin{from{transform:scale(.6);opacity:0}}
+#pop .box h2{font-size:28px}#pop .art svg{width:170px;margin:0 auto;display:block}
+.heart{position:fixed;z-index:58;pointer-events:none;font-size:26px;animation:floatup 1.4s ease-out forwards}
+@keyframes floatup{to{transform:translateY(-120px) scale(1.4);opacity:0}}
+</style>
+<canvas id="fx"></canvas>
+<div id="pop" role="dialog" aria-modal="true"><div class="box" id="popBox"></div></div>
+
+<script>
+/* Hand-drawn cartoon characters for the honeymoon app.
+   Luna: black-and-white tuxedo cat, big yellow eyes, white chin/bib/socks.
+   Olive: brown tabby, "M" forehead stripes, white chin, huge dark eyes.
+   Leia: slicked-back blonde low ponytail, oval silver sunglasses, freckles, big smile, khaki lace top. */
+(function () {
+  const A = {};
+
+  A.luna = (o = {}) => `
+<svg viewBox="0 0 160 150" class="cat luna" aria-label="Luna the cat">
+  <g class="ear-l"><path d="M30 62 L26 10 L66 38 Z" fill="#141414"/><path d="M34 52 L32 22 L56 40 Z" fill="#e9a3ad"/></g>
+  <g class="ear-r"><path d="M130 62 L134 10 L94 38 Z" fill="#141414"/><path d="M126 52 L128 22 L104 40 Z" fill="#e9a3ad"/></g>
+  <ellipse cx="80" cy="82" rx="58" ry="52" fill="#141414"/>
+  <path d="M60 104 Q80 140 100 104 Q90 118 80 118 Q70 118 60 104Z" fill="#fff"/>
+  <ellipse cx="80" cy="128" rx="30" ry="14" fill="#fff"/>
+  <g class="eyes">
+    <ellipse cx="56" cy="78" rx="17" ry="18" fill="#e4d64a"/><ellipse cx="104" cy="78" rx="17" ry="18" fill="#e4d64a"/>
+    <ellipse cx="56" cy="78" rx="17" ry="18" fill="none" stroke="#9aa53a" stroke-width="2"/><ellipse cx="104" cy="78" rx="17" ry="18" fill="none" stroke="#9aa53a" stroke-width="2"/>
+    <g class="pupils"><ellipse cx="57" cy="80" rx="8" ry="10" fill="#0a0a0a"/><ellipse cx="105" cy="80" rx="8" ry="10" fill="#0a0a0a"/></g>
+    <circle cx="61" cy="73" r="3.5" fill="#fff"/><circle cx="109" cy="73" r="3.5" fill="#fff"/>
+    <rect class="lid" x="36" y="58" width="88" height="40" fill="#141414"/>
+  </g>
+  <path d="M74 98 Q80 94 86 98 L80 104 Z" fill="#4a3434"/>
+  <path d="M80 104 Q76 110 70 108 M80 104 Q84 110 90 108" stroke="#c9c9c9" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  ${o.blep ? '<path d="M77 109 Q80 118 83 109 Z" fill="#f28b9b"/>' : ''}
+  <g stroke="#f3f3f3" stroke-width="1.3" stroke-linecap="round" opacity=".9"><path d="M60 102 L18 96"/><path d="M60 106 L16 108"/><path d="M62 110 L22 120"/><path d="M100 102 L142 96"/><path d="M100 106 L144 108"/><path d="M98 110 L138 120"/></g>
+  ${o.hat ? A.hat(o.hat, 80, 34) : ''}
+  <g class="paws"><ellipse cx="44" cy="140" rx="20" ry="11" fill="#fff"/><ellipse cx="116" cy="140" rx="20" ry="11" fill="#fff"/>
+  <path d="M36 140 v5 M44 141 v5 M52 140 v5 M108 140 v5 M116 141 v5 M124 140 v5" stroke="#d6d6d6" stroke-width="1.5"/></g>
+</svg>`;
+
+  A.olive = (o = {}) => `
+<svg viewBox="0 0 160 150" class="cat olive" aria-label="Olive the cat">
+  <g class="ear-l"><path d="M28 64 L24 8 L66 36 Z" fill="#7d6a55"/><path d="M33 54 L31 20 L56 38 Z" fill="#e7b3a8"/><path d="M30 30 l6 4 M29 40 l7 3" stroke="#3b3027" stroke-width="2"/></g>
+  <g class="ear-r"><path d="M132 64 L136 8 L94 36 Z" fill="#7d6a55"/><path d="M127 54 L129 20 L104 38 Z" fill="#e7b3a8"/><path d="M130 30 l-6 4 M131 40 l-7 3" stroke="#3b3027" stroke-width="2"/></g>
+  <ellipse cx="80" cy="82" rx="58" ry="52" fill="#8d7a64"/>
+  <g stroke="#3b3027" stroke-width="3.4" stroke-linecap="round" fill="none">
+    <path d="M64 36 Q66 48 70 54"/><path d="M80 32 L80 52"/><path d="M96 36 Q94 48 90 54"/>
+    <path d="M72 40 L76 50"/><path d="M88 40 L84 50"/>
+    <path d="M24 74 Q34 76 40 82"/><path d="M24 90 Q33 90 40 94"/><path d="M136 74 Q126 76 120 82"/><path d="M136 90 Q127 90 120 94"/>
+    <path d="M38 60 Q44 62 46 66"/><path d="M122 60 Q116 62 114 66"/>
+  </g>
+  <ellipse cx="56" cy="80" rx="21" ry="20" fill="#dcccb2"/><ellipse cx="104" cy="80" rx="21" ry="20" fill="#dcccb2"/>
+  <path d="M62 96 Q80 126 98 96 Q96 112 80 116 Q64 112 62 96Z" fill="#f4eee4"/>
+  <ellipse cx="80" cy="124" rx="24" ry="10" fill="#f4eee4"/>
+  <g class="eyes">
+    <ellipse cx="56" cy="80" rx="16" ry="17" fill="#b39a55"/><ellipse cx="104" cy="80" rx="16" ry="17" fill="#b39a55"/>
+    <g class="pupils"><circle cx="57" cy="81" r="13" fill="#120e0b"/><circle cx="105" cy="81" r="13" fill="#120e0b"/></g>
+    <ellipse cx="56" cy="80" rx="16" ry="17" fill="none" stroke="#2a211a" stroke-width="2.5"/><ellipse cx="104" cy="80" rx="16" ry="17" fill="none" stroke="#2a211a" stroke-width="2.5"/>
+    <circle cx="62" cy="74" r="4.5" fill="#fff"/><circle cx="110" cy="74" r="4.5" fill="#fff"/><circle cx="52" cy="87" r="1.8" fill="#fff" opacity=".7"/><circle cx="100" cy="87" r="1.8" fill="#fff" opacity=".7"/>
+    <rect class="lid" x="36" y="60" width="88" height="40" fill="#8d7a64"/>
+  </g>
+  <path d="M80 70 L80 94" stroke="#6e5c49" stroke-width="7" stroke-linecap="round"/>
+  <path d="M73 96 Q80 92 87 96 L80 103 Z" fill="#c98b7b" stroke="#5a3d33" stroke-width="1.2"/>
+  <path d="M80 103 Q76 110 69 107 M80 103 Q84 110 91 107" stroke="#4a3a30" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <g stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".9"><path d="M62 104 L20 96"/><path d="M62 108 L18 110"/><path d="M98 104 L140 96"/><path d="M98 108 L142 110"/></g>
+  ${o.hat ? A.hat(o.hat, 80, 34) : ''}
+  <g class="paws"><ellipse cx="44" cy="140" rx="20" ry="11" fill="#8d7a64"/><ellipse cx="116" cy="140" rx="20" ry="11" fill="#8d7a64"/>
+  <path d="M30 136 q6 -3 10 2 M44 134 q4 4 0 8 M108 134 q4 4 0 8 M122 136 q6 -3 10 2" stroke="#3b3027" stroke-width="2.4" fill="none"/></g>
+</svg>`;
+
+  // hats: santa / party / flower
+  A.hat = (kind, cx, top) => {
+    if (kind === 'santa') return `<g transform="translate(${cx - 40} ${top - 36})"><path d="M8 40 Q30 -6 70 8 Q60 20 68 40 Z" fill="#e2263a"/><circle cx="72" cy="10" r="8" fill="#fff"/><rect x="0" y="34" width="80" height="13" rx="6.5" fill="#fff"/></g>`;
+    if (kind === 'party') return `<g transform="translate(${cx - 22} ${top - 46})"><path d="M0 48 L22 0 L44 48 Z" fill="#ff5d73"/><path d="M8 32 L36 32 M4 40 L40 40 M14 18 L30 18" stroke="#ffc726" stroke-width="4"/><circle cx="22" cy="0" r="6" fill="#ffc726"/></g>`;
+    if (kind === 'flower') return `<g transform="translate(${cx + 18} ${top + 2})">${A.hibiscus(0, 0, 14)}</g>`;
+    return '';
+  };
+
+  A.hibiscus = (x, y, r, c = '#ff4f6d') => {
+    let p = '';
+    for (let i = 0; i < 5; i++) p += `<ellipse cx="${x}" cy="${y - r * .55}" rx="${r * .45}" ry="${r * .6}" fill="${c}" transform="rotate(${i * 72} ${x} ${y})"/>`;
+    return `<g>${p}<circle cx="${x}" cy="${y}" r="${r * .22}" fill="#ffd24a"/><path d="M${x} ${y} l${r * .5} ${-r * .5}" stroke="#ffd24a" stroke-width="2"/></g>`;
+  };
+
+  // Leia dancing. hat: '', 'santa', 'party'
+  A.leia = (o = {}) => `
+<svg viewBox="0 0 200 330" class="leia" aria-label="Leia dancing">
+  <g class="leia-bounce">
+   <g class="leia-sway">
+    <g class="pony"><path d="M128 74 Q158 96 150 150 Q146 172 136 180 Q142 150 128 112 Q122 96 118 86Z" fill="#dcb766"/><path d="M134 96 Q146 124 140 160" stroke="#f2d89a" stroke-width="3" fill="none"/><circle cx="126" cy="88" r="6" fill="#2b2b2b"/></g>
+    <g class="arm-l"><path d="M64 150 Q40 132 30 104" stroke="#f3cdb8" stroke-width="15" stroke-linecap="round" fill="none"/><circle cx="29" cy="98" r="9" fill="#f3cdb8"/></g>
+    <g class="arm-r"><path d="M136 150 Q160 132 170 104" stroke="#f3cdb8" stroke-width="15" stroke-linecap="round" fill="none"/><circle cx="171" cy="98" r="9" fill="#f3cdb8"/></g>
+    <rect x="92" y="112" width="16" height="22" fill="#f3cdb8"/>
+    <path d="M86 128 Q100 140 114 128" stroke="#cfd4da" stroke-width="1.6" fill="none"/>
+    <path d="M62 140 Q100 124 138 140 L132 212 Q100 220 68 212 Z" fill="#c8bb7a"/>
+    <g fill="none" stroke="#e3d9a2" stroke-width="2" opacity=".9">
+      <path d="M72 150 q6 -6 12 0 q6 6 12 0 q6 -6 12 0 q6 6 12 0 q6 -6 12 0"/>
+      <path d="M70 166 q6 -6 12 0 q6 6 12 0 q6 -6 12 0 q6 6 12 0 q6 -6 12 0 q6 6 6 0"/>
+      <path d="M70 182 q6 -6 12 0 q6 6 12 0 q6 -6 12 0 q6 6 12 0 q6 -6 12 0 q6 6 6 0"/>
+      <path d="M70 198 q6 -6 12 0 q6 6 12 0 q6 -6 12 0 q6 6 12 0 q6 -6 12 0"/>
+    </g>
+    <path d="M86 128 Q100 146 114 128" stroke="#8f8450" stroke-width="2" fill="none"/>
+    <g class="skirt"><path d="M66 208 Q100 200 134 208 L152 262 Q100 276 48 262 Z" fill="#fbfaf6" stroke="#e6e1d4" stroke-width="2"/><path d="M80 214 L72 262 M100 212 L100 268 M120 214 L128 262" stroke="#ece6d8" stroke-width="2"/></g>
+    <g class="leg-l"><path d="M84 262 L78 306" stroke="#f3cdb8" stroke-width="13" stroke-linecap="round"/><path d="M68 310 Q78 300 90 310 Z" fill="#b8865b"/></g>
+    <g class="leg-r"><path d="M116 262 L122 306" stroke="#f3cdb8" stroke-width="13" stroke-linecap="round"/><path d="M110 310 Q122 300 132 310 Z" fill="#b8865b"/></g>
+    <g class="head">
+      <ellipse cx="100" cy="70" rx="34" ry="41" fill="#f6d6c4"/>
+      <ellipse cx="66" cy="76" rx="6" ry="9" fill="#f0c8b2"/><ellipse cx="134" cy="76" rx="6" ry="9" fill="#f0c8b2"/>
+      <circle cx="65" cy="86" r="3.2" fill="none" stroke="#d5d9de" stroke-width="1.6"/><circle cx="135" cy="86" r="3.2" fill="none" stroke="#d5d9de" stroke-width="1.6"/>
+      <path d="M64 66 Q62 26 100 26 Q138 26 136 66 Q132 46 118 40 Q104 36 100 38 Q96 36 82 40 Q68 46 64 66Z" fill="#e2c072"/>
+      <path d="M100 27 L100 38" stroke="#c9a253" stroke-width="2"/>
+      <path d="M76 34 Q88 30 98 33 M104 33 Q114 30 126 35" stroke="#f4dc9e" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M68 72 L60 74 M132 72 L140 74" stroke="#cfd4da" stroke-width="3"/>
+      <ellipse cx="85" cy="70" rx="14.5" ry="10" fill="#2c2b2d" stroke="#d9dde2" stroke-width="3.2"/>
+      <ellipse cx="115" cy="70" rx="14.5" ry="10" fill="#2c2b2d" stroke="#d9dde2" stroke-width="3.2"/>
+      <path d="M99 69 Q100 66 101 69" stroke="#d9dde2" stroke-width="3" fill="none"/>
+      <path d="M77 66 Q82 63 87 65 M107 66 Q112 63 117 65" stroke="#fff" stroke-width="2" opacity=".55" fill="none" stroke-linecap="round"/>
+      <path d="M100 78 Q97 86 99 88 Q102 89 104 87" stroke="#d9a58e" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="94.5" cy="86.5" r="1.6" fill="#d9dde2"/>
+      <g fill="#d39b78" opacity=".7"><circle cx="76" cy="84" r="1.1"/><circle cx="81" cy="87" r="1.1"/><circle cx="73" cy="89" r="1"/><circle cx="124" cy="84" r="1.1"/><circle cx="119" cy="87" r="1.1"/><circle cx="127" cy="89" r="1"/><circle cx="96" cy="80" r=".9"/><circle cx="104" cy="81" r=".9"/></g>
+      <ellipse cx="76" cy="92" rx="8" ry="4.5" fill="#ff9aa3" opacity=".35"/><ellipse cx="124" cy="92" rx="8" ry="4.5" fill="#ff9aa3" opacity=".35"/>
+      <path d="M82 94 Q100 116 118 94 Q100 99 82 94Z" fill="#fff" stroke="#d07a78" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M86 96 Q100 99.5 114 96" stroke="#e7e7e7" stroke-width="1"/>
+      ${o.hat === 'santa' ? A.hat('santa', 100, 32) : ''}${o.hat === 'party' ? A.hat('party', 110, 30) : ''}${o.hat === 'flower' ? A.hat('flower', 100, 34) : ''}
+    </g>
+    ${o.drink ? `<g class="leia-drink" transform="translate(150 70)"><path d="M0 0 L24 0 L12 16 Z" fill="#bfe9ff" stroke="#fff" stroke-width="1.5"/><path d="M12 16 V30 M4 30 H20" stroke="#fff" stroke-width="2"/><circle cx="18" cy="-2" r="4" fill="#ff5d73"/></g>` : ''}
+   </g>
+  </g>
+</svg>`;
+
+  // Charlotte's vodka glass + Nigel's beer, for the clink animation
+  A.clink = () => `
+<svg viewBox="0 0 240 170" class="clink">
+  <g class="glass-c"><path d="M40 30 L110 30 L75 78 Z" fill="rgba(190,235,255,.6)" stroke="#7fa6c4" stroke-width="3" stroke-linejoin="round"/><path d="M52 44 L98 44 L75 74 Z" fill="#dff6ff"/><path d="M75 78 V132 M52 134 H98" stroke="#7fa6c4" stroke-width="4" stroke-linecap="round"/><circle cx="96" cy="26" r="7" fill="#ff5d73"/><path d="M66 22 L84 50" stroke="#ffc726" stroke-width="3"/></g>
+  <g class="glass-n"><rect x="140" y="40" width="52" height="92" rx="8" fill="#f2b632" stroke="#c98a10" stroke-width="3"/><path d="M192 60 q24 0 24 24 q0 24 -24 24" fill="none" stroke="#c98a10" stroke-width="5"/><path d="M136 42 q8 -20 22 -8 q10 -16 24 0 q14 -8 14 10 Z" fill="#fffdf4" stroke="#e6d9b0" stroke-width="2"/><g fill="#fff" opacity=".55"><circle cx="156" cy="90" r="3"/><circle cx="170" cy="110" r="2"/><circle cx="178" cy="78" r="2.5"/></g></g>
+  <g class="spark" fill="#ffc726"><path d="M120 18 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><circle cx="100" cy="10" r="3"/><circle cx="142" cy="12" r="3"/><circle cx="122" cy="2" r="2"/></g>
+</svg>`;
+
+  A.hero = (mode) => {
+    const xmas = mode === 'xmas';
+    return `
+<svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" class="hero-art" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2f7a"/><stop offset=".45" stop-color="#e2537c"/><stop offset=".8" stop-color="#ffb35c"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1bb6c9"/><stop offset="1" stop-color="#0b3c8c"/></linearGradient>
+  </defs>
+  <rect width="400" height="230" fill="url(#sky)"/>
+  <circle cx="200" cy="138" r="40" fill="#ffd56b"/><circle cx="200" cy="138" r="54" fill="#ffd56b" opacity=".18"/>
+  <rect y="138" width="400" height="60" fill="url(#sea)"/>
+  <g stroke="#ffe7a8" stroke-width="2" opacity=".7"><path d="M172 150 h56"/><path d="M180 160 h40"/><path d="M190 170 h20"/></g>
+  <path d="M0 190 Q120 172 230 186 T400 180 V230 H0Z" fill="#f6dcae"/>
+  <g class="palm" transform="translate(52 192)">
+    <path d="M0 0 Q6 -60 22 -118" stroke="#6b4a2b" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <g fill="#1f7a4a"><path d="M22 -118 Q-20 -130 -44 -100 Q-10 -118 22 -112Z"/><path d="M22 -118 Q60 -140 86 -110 Q50 -122 22 -112Z"/><path d="M22 -118 Q0 -160 -26 -150 Q4 -146 20 -114Z"/><path d="M22 -118 Q52 -160 76 -146 Q44 -146 24 -114Z"/><path d="M22 -118 Q30 -90 14 -70 Q22 -96 20 -114Z"/></g>
+    <circle cx="20" cy="-112" r="5" fill="#5a3b1e"/><circle cx="27" cy="-110" r="5" fill="#5a3b1e"/>
+    ${xmas ? '<g class="fairy"><circle cx="-30" cy="-106" r="3" fill="#ffc726"/><circle cx="-8" cy="-114" r="3" fill="#ff5d73"/><circle cx="50" cy="-120" r="3" fill="#8ef"/><circle cx="72" cy="-112" r="3" fill="#ffc726"/><circle cx="4" cy="-140" r="3" fill="#8ef"/><circle cx="56" cy="-140" r="3" fill="#ff5d73"/><circle cx="10" cy="-60" r="3" fill="#ffc726"/><circle cx="6" cy="-30" r="3" fill="#ff5d73"/></g><path d="M22 -150 l4 8 l9 1 l-7 6 l2 9 l-8 -5 l-8 5 l2 -9 l-7 -6 l9 -1z" fill="#ffc726"/>' : ''}
+  </g>
+  <g transform="translate(330 196) scale(-.8 .8)">
+    <path d="M0 0 Q6 -60 22 -118" stroke="#6b4a2b" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <g fill="#23874f"><path d="M22 -118 Q-20 -130 -44 -100 Q-10 -118 22 -112Z"/><path d="M22 -118 Q60 -140 86 -110 Q50 -122 22 -112Z"/><path d="M22 -118 Q0 -160 -26 -150 Q4 -146 20 -114Z"/><path d="M22 -118 Q52 -160 76 -146 Q44 -146 24 -114Z"/></g>
+  </g>
+  <g transform="translate(232 196)"><path d="M0 0 L16 -22 L40 -22 L30 0" fill="none" stroke="#fff" stroke-width="3"/><path d="M6 -8 L34 -8" stroke="#ff5d73" stroke-width="7"/><path d="M48 0 L64 -22 L88 -22 L78 0" fill="none" stroke="#fff" stroke-width="3"/><path d="M54 -8 L82 -8" stroke="#1bb6c9" stroke-width="7"/></g>
+  <g transform="translate(150 194)"><path d="M0 0 c-10 -12 -26 -2 -14 10 l14 12 l14 -12 c12 -12 -4 -22 -14 -10z" fill="none" stroke="#e2537c" stroke-width="2.5"/><text x="20" y="16" font-size="11" fill="#b1435f" font-family="Fredoka,system-ui" font-weight="600">C + N</text></g>
+  ${xmas ? '<g transform="translate(290 196)"><rect x="0" y="-20" width="22" height="20" fill="#e2263a"/><rect x="9" y="-20" width="4" height="20" fill="#ffc726"/><rect x="26" y="-14" width="16" height="14" fill="#1bb6c9"/><rect x="32" y="-14" width="4" height="14" fill="#fff"/></g>' : ''}
+</svg>`;
+  };
+
+  window.ART = A;
+})();
+
+</script>
+<script>
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('hm_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('hm_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const pad = n => String(n).padStart(2, '0');
+const BB_OFF = -4; // Barbados AST, UTC-4, no daylight saving
+const bbNow = (t = Date.now()) => new Date(t + BB_OFF * 3600e3); // read with getUTC*
+const ukNow = (t = Date.now()) => new Date(t); // UK is GMT in winter
+const fmtT = d => pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+const U = (y, m, d, h = 0, mi = 0) => Date.UTC(y, m - 1, d, h, mi); // UTC ms
+const BB = (y, m, d, h = 0, mi = 0) => U(y, m, d, h - BB_OFF, mi); // Barbados local -> UTC ms
+let preview = store.get('preview', null);
+const now = () => Date.now();
+
+/* ---------- key dates ---------- */
+const T = {
+  dep: U(2026, 12, 21, 6, 0), lhrArr: U(2026, 12, 21, 7, 20), vs187: U(2026, 12, 21, 8, 0), bgiArr: BB(2026, 12, 21, 13, 15),
+  xmas: BB(2026, 12, 25), bdayC: BB(2026, 12, 29), bdayN: BB(2026, 12, 30),
+  vs78: BB(2026, 12, 31, 16, 35), ny: U(2027, 1, 1, 0, 0), manArr: U(2027, 1, 1, 5, 0), bed: U(2027, 1, 1, 6, 0)
+};
+function festMode() {
+  if (preview && preview !== 'off') return preview;
+  const d = bbNow(), m = d.getUTCMonth() + 1, day = d.getUTCDate(), t = now();
+  if (t >= T.vs78 && t < T.manArr) return 'nye';
+  if (m === 12 && day === 25) return 'xmas';
+  if (m === 12 && day === 29) return 'bdayC';
+  if (m === 12 && day === 30) return 'bdayN';
+  return null;
+}
+
+/* ---------- tabs ---------- */
+const ICON = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  flights: '<path d="M2 16l20-6-2-2-7 2-5-5-2 1 3 5-5 2-2-1-1 1 3 3z"/>',
+  map: '<path d="M9 3l6 2 6-2v16l-6 2-6-2-6 2V5z M9 3v16 M15 5v16"/>',
+  explore: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  bajan: '<path d="M4 5h16v10H9l-5 4z"/>',
+  notes: '<path d="M6 3h9l4 4v14H6z M9 11h7 M9 15h7 M9 7h4"/>',
+  install: '<path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M11 18h2"/>'
+};
+const TABS = [['home', 'Home', 'home'], ['flights', 'Flights', 'flights'], ['mapPage', 'Map', 'map'], ['explore', 'Explore', 'explore'], ['bajan', 'Bajan', 'bajan'], ['notes', 'Notes', 'notes'], ['install', 'Setup', 'install']];
+$('tabs').innerHTML = TABS.map(([id, l, ic]) => `<button data-p="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${ICON[ic]}</svg>${l}</button>`).join('');
+function go(id, push = true) {
+  if (!$(id)) id = 'home';
+  document.querySelectorAll('section.page').forEach(s => s.classList.toggle('on', s.id === id));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === id));
+  if (push && location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+  window.scrollTo(0, 0);
+  if (id === 'mapPage') drawMap();
+  if (id === 'install') setupInstall();
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.p); });
+addEventListener('hashchange', () => go(location.hash.slice(1) || 'home', false));
+
+/* ---------- clocks ---------- */
+function clocks() { $('clkB').textContent = fmtT(bbNow()); $('clkU').textContent = fmtT(ukNow()); }
+
+/* ---------- countdowns ---------- */
+function span(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  if (d >= 1) return `${d}d ${h}h ${pad(m)}m`;
+  return `${h}h ${pad(m)}m ${pad(sec)}s`;
+}
+const CDS = [
+  { t: T.bgiArr, l: 'Touchdown in Barbados', s: 'Mon 21 Dec, 1:15pm', c: 'c3', done: 'You made it! 🌴' },
+  { t: T.xmas, l: 'Christmas in the sun', s: 'Fri 25 Dec', c: 'c1', done: 'Happy Christmas! 🎄', until: T.xmas + 864e5 },
+  { t: T.bdayC, l: "Charlotte's birthday", s: 'Tue 29 Dec', c: 'c2', done: 'Happy birthday Charlotte! 🍸', until: T.bdayC + 864e5 },
+  { t: T.bdayN, l: "Nigel's birthday", s: 'Wed 30 Dec', c: 'c4', done: 'Happy birthday Nigel! 🍺', until: T.bdayN + 864e5 },
+  { t: T.ny, l: 'New Year at 35,000ft', s: 'Midnight UK, on VS78', c: 'c3', done: 'Happy New Year! ✨', until: T.manArr },
+  { t: T.bed, l: 'Your own bed', s: 'Fri 1 Jan, about 6am', c: 'c5', done: 'Home sweet home 🐾' }
+];
+function renderCountdowns() {
+  const t = now();
+  $('countdowns').innerHTML = CDS.filter(c => t < (c.until || c.t) + 864e5 * 1).map(c => {
+    const live = t < c.t;
+    return `<div class="cdi ${c.c} ${live ? '' : 'done'}"><div class="l">${c.l}</div><div class="v">${live ? span(c.t - t) : c.done}</div><div class="s">${c.s}</div></div>`;
+  }).join('') || `<div class="cdi c5"><div class="l">Welcome home</div><div class="v">What a honeymoon 💛</div></div>`;
+}
+
+/* ---------- hero + festive ---------- */
+function phaseLine() {
+  const t = now();
+  if (t < T.dep) { const d = Math.ceil((T.dep - t) / 864e5); return d <= 1 ? 'Bags packed? You fly tomorrow!' : `${d} sleeps until Barbados`; }
+  if (t < T.bgiArr) return 'On your way to paradise ✈️';
+  if (t < T.vs78) { const d = bbNow(), day = Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(2026, 11, 21)) / 864e5) + 1; return `Just married · Day ${day} of 11 in Barbados`; }
+  if (t < T.manArr) return 'Flying home through New Year ✨';
+  return 'Welcome home, Mr & Mrs 💛';
+}
+let lastFest = 'init';
+function renderFest() {
+  const f = festMode();
+  document.documentElement.classList.toggle('fest', !!f);
+  document.documentElement.classList.toggle('xmas', f === 'xmas');
+  document.documentElement.classList.toggle('bday', f === 'bdayC' || f === 'bdayN' || f === 'nye');
+  if (f === lastFest) return; lastFest = f;
+  $('heroArt').innerHTML = ART.hero(f === 'xmas' ? 'xmas' : '');
+  const hat = f === 'xmas' ? 'santa' : (f ? 'party' : 'flower');
+  $('heroLeia').innerHTML = ART.leia({ hat, drink: f && f !== 'xmas' });
+  $('heroTitle').innerHTML = f === 'xmas' ? 'Merry Christmas!' : f === 'bdayC' ? 'Happy birthday Charlotte!' : f === 'bdayN' ? 'Happy birthday Nigel!' : f === 'nye' ? 'Happy New Year!' : 'Charlotte &amp; Nigel';
+  $('heroSub').textContent = f ? 'Love from Leia, Tom, Luna & Olive' : phaseLine();
+  const fb = $('festBanner');
+  const catHat = f === 'xmas' ? 'santa' : 'party';
+  if (f === 'xmas') fb.innerHTML = `<h2>Christmas, Bajan style 🌴🎄</h2><p style="margin:.3em 0 0">Sun, sea and sorrel instead of snow. Have the best day!</p><div class="leia-dance">${ART.luna({ hat: catHat })}${ART.leia({ hat: 'santa' })}${ART.olive({ hat: catHat })}</div>
+    <p style="font-size:15px;text-align:left;margin-bottom:0"><b>Christmas the local way:</b> on Christmas morning Bajans dress up and stroll in <b>Queen's Park</b>, Bridgetown (about 6–11am) for bands and choirs. Look out for <b>great cake</b> (rum-soaked fruit cake), <b>jug-jug</b>, glazed ham and a glass of <b>sorrel</b>. Shops shut from Christmas Eve lunchtime until after Boxing Day.</p>`;
+  else if (f === 'bdayC' || f === 'bdayN') {
+    const who = f === 'bdayC' ? 'Charlotte' : 'Nigel', drink = f === 'bdayC' ? 'a vodka (or three) 🍸' : 'an ice-cold Banks 🍺';
+    fb.innerHTML = `<h2>Happy birthday ${who}! 🎂</h2><p style="margin:.3em 0 0">A birthday on honeymoon in Barbados. It doesn't get better! Treat yourself to ${drink}.</p>${ART.clink()}<div class="leia-dance">${ART.luna({ hat: 'party', blep: true })}${ART.leia({ hat: 'party', drink: true })}${ART.olive({ hat: 'party' })}</div><button class="btn gold" id="bdayFw">More fireworks!</button>`;
+  } else if (f === 'nye') fb.innerHTML = `<h2>Happy New Year! ✨</h2><p style="margin:.3em 0 0">Seeing in 2027 at 35,000 feet. What a way to end a honeymoon.</p>${ART.clink()}<div class="leia-dance">${ART.leia({ hat: 'party', drink: true })}</div>`;
+  else fb.innerHTML = '';
+  const bf = $('bdayFw'); if (bf) bf.onclick = () => fireworks(6000);
+  $('snow').innerHTML = f === 'xmas' ? Array.from({ length: 22 }, (_, i) => `<span class="flake" style="left:${(i * 47) % 100}%;animation-duration:${6 + (i % 5) * 1.7}s;animation-delay:-${(i * 1.3) % 9}s;font-size:${12 + (i % 4) * 5}px;color:${['#fff', '#ffc726', '#ff8fa3'][i % 3]}">${['✦', '❄', '✿'][i % 3]}</span>`).join('') : '';
+  if (f && f !== 'xmas') setTimeout(() => fireworks(5500), 600);
+  if (f === 'xmas') setTimeout(() => fireworks(3000, ['#e2263a', '#1fa66a', '#ffc726', '#fff']), 600);
+}
+
+/* ---------- today card ---------- */
+function renderToday() {
+  const d = bbNow(), dow = d.getUTCDay(), m = d.getUTCMonth() + 1, day = d.getUTCDate(), t = now();
+  let ico = '🌴', h = 'Today', p = '';
+  if (t < T.dep) { ico = '🧳'; h = 'Before you go'; p = 'Check in online, charge your phones and add this app to your home screen (see Setup). Your flight from Manchester is BA1383 at 6:00am on Monday 21 December.'; }
+  else if (t < T.bgiArr) { ico = '✈️'; h = 'Travel day'; p = 'BA1383 Manchester → Heathrow T5, then VS187 from T3 at 8:00am. The connection is tight, so follow the purple “Flight connections” signs and take the transfer bus to Terminal 3. VS187 flies on to Grenada, so get off at Barbados!'; }
+  else if (t >= T.vs78) { ico = '🏡'; h = 'Home time'; p = 'Hope it was magical. Welcome home, Mr & Mrs!'; }
+  else if (m === 12 && day === 24) { ico = '🎁'; h = 'Christmas Eve'; p = 'Shops close at lunchtime until after Boxing Day, so grab any bits early. Midnight Mass at St Lawrence by-the-Sea in the Gap is a lovely local tradition.'; }
+  else if (m === 12 && day === 25) { ico = '🎄'; h = 'Christmas Day'; p = 'Early risers can catch Christmas morning in Queen\'s Park, Bridgetown (from about 6am). Then it\'s beach, lunch and a rum punch.'; }
+  else if (m === 12 && day === 26) { ico = '🏇'; h = 'Boxing Day'; p = 'Bajans head to the beach for picnics, or to the races at the historic Garrison Savannah on the way to Bridgetown.'; }
+  else if (m === 12 && day === 29) { ico = '🍸'; h = "Charlotte's birthday"; p = 'Book a special dinner at one of the Sandals restaurants, or a sunset cocktail at Primo in the Gap.'; }
+  else if (m === 12 && day === 30) { ico = '🍺'; h = "Nigel's birthday"; p = 'A Banks beer on the beach, then out to St Lawrence Gap for the evening. It\'s a 5-minute walk.'; }
+  else if (m === 12 && day === 31) { ico = '🧳'; h = 'Last day'; p = 'VS78 leaves at 4:35pm. Sandals has a departure lounge with showers, so you can enjoy the beach right up until your transfer.'; }
+  else if (dow === 5) { ico = '🐟'; h = 'It\'s Friday: fish fry night!'; p = 'Oistins Fish Fry is about 2km east. Get there around 6–7pm for sunset and grilled flying fish with macaroni pie. Ask the concierge about the shuttle.'; }
+  else if (dow === 6) { ico = '🐟'; h = 'Saturday at Oistins'; p = 'A slightly calmer fish fry tonight, still with music and great food.'; }
+  else { const ideas = ['Snorkel with turtles: catamaran trips leave for Carlisle Bay most mornings.', 'Wander St Lawrence Gap tonight for a cocktail at Cocktail Kitchen or margaritas at Café Sol.', 'Watch the sunset from Dover Beach (about 5:40pm), right outside your door.', 'Hop on a “reggae bus” to Bridgetown for BDS$3.50, music included!', 'Try a flying fish cutter: Barbados\' famous fish sandwich in salt bread.', 'Take a tram ride through Harrison\'s Cave, the island\'s top attraction.']; ico = '💡'; h = 'Idea for today'; p = ideas[day % ideas.length]; }
+  $('todayCard').innerHTML = `<div class="ico">${ico}</div><div><h3 style="margin-bottom:.2em">${esc(h)}</h3><div>${esc(p)}</div></div>`;
+}
+
+/* ---------- key numbers ---------- */
+const NUMS = [
+  ['Sandals Barbados front desk', '246-620-3600'], ['Sandals (UK & worldwide line)', '1-888-726-3257'],
+  ['Police', '211'], ['Ambulance', '511'], ['Fire', '311'],
+  ['Accra Beach taxi stand', '246-435-6727'], ['Airport taxi stand', '246-420-2846'], ['Dave Taxi, Oistins', '246-231-5797'],
+  ['British High Commission, Bridgetown', '246-430-7800']
+];
+$('keyNums').innerHTML = NUMS.map(([n, num]) => { const dial = num.length > 4 ? '+1' + num.replace(/^1-/, '').replace(/\D/g, '') : num; return `<div class="num"><b>${n}</b><a href="tel:${dial}">${num}</a></div>`; }).join('') + '<p class="small" style="grid-column:1/-1;margin:4px 0 0">The taxi numbers come from local guides and may have changed. The Sandals concierge can always call a trusted driver for you.</p>';
+
+/* ---------- bucket list ---------- */
+const BUCKET = ['Swim with sea turtles', 'Oistins Friday Fish Fry', 'Sunset cocktail on Dover Beach', 'Ride a reggae bus', 'Rum punch in a real rum shop', 'Try a flying fish cutter', 'Catamaran cruise', 'Christmas morning in Queen\'s Park', 'Dance in St Lawrence Gap', 'Harrison\'s Cave', 'Couples massage at the Red Lane Spa', 'Photo of the two of you at sunset'];
+function renderBucket() {
+  const done = store.get('bucket', {});
+  $('bucket').innerHTML = BUCKET.map((b, i) => `<li class="${done[i] ? 'done' : ''}"><input type="checkbox" id="bk${i}" ${done[i] ? 'checked' : ''}><label for="bk${i}"><span>${esc(b)}</span></label></li>`).join('');
+}
+$('bucket').addEventListener('change', e => { const i = +e.target.id.slice(2); const d = store.get('bucket', {}); d[i] = e.target.checked; store.set('bucket', d); renderBucket(); if (e.target.checked) { hearts(e.target); } });
+
+/* ---------- flights ---------- */
+const plane = '<svg viewBox="0 0 60 20"><path d="M2 10 H50" stroke="currentColor" stroke-dasharray="3 3"/><path d="M44 4 L58 10 L44 16 L47 10Z" fill="currentColor"/></svg>';
+const LEGS = [
+  { k: 'ba', no: 'BA1383', air: 'British Airways', date: 'Mon 21 Dec', a: 'MAN', at: '06:00', az: 'Manchester T2 · UK time', b: 'LHR', bt: '07:20', bz: 'Heathrow T5', dur: '1h 20m', start: T.dep, end: T.lhrArr,
+    note: '<div class="tip warn"><b>Tight connection:</b> you have 40 minutes, and you need to get from T5 to T3. On arrival, follow the purple “Flight connections” signs and take the free transfer bus to Terminal 3. If you\'re booked on one ticket, the airline will rebook you if you miss it.</div>' },
+  { k: 'vs', no: 'VS187', air: 'Virgin Atlantic', date: 'Mon 21 Dec', a: 'LHR', at: '08:00', az: 'Heathrow T3 · UK time', b: 'BGI', bt: '13:15', bz: 'Barbados time', dur: '≈ 9h 15m', start: T.vs187, end: T.bgiArr,
+    note: '<div class="tip"><b>Get off at Barbados!</b> This flight carries on to Grenada afterwards. At the airport, look for the <b>Sandals desk or lounge</b>. Your transfer is included and takes about 15 minutes.</div>' },
+  { k: 'vs', no: 'VS78', air: 'Virgin Atlantic', date: 'Thu 31 Dec', a: 'BGI', at: '16:35', az: 'Barbados time', b: 'MAN', bt: '05:00', bz: 'Fri 1 Jan · UK time', dur: '≈ 8h 25m', start: T.vs78, end: T.manArr,
+    note: '<div class="tip">You\'ll cross midnight over the Atlantic, so it\'s Happy New Year on board! Midnight UK time is 8pm in Barbados.</div>' }
+];
+function renderLegs() {
+  const t = now();
+  $('legs').innerHTML = LEGS.map(L => {
+    let st = t < L.start ? `Departs in ${span(L.start - t)}` : t < L.end ? 'In the air now ✈️' : 'Landed ✓';
+    return `<div class="leg ${L.k}"><div class="row"><b class="grow">${L.no} · ${L.air}</b><span class="pill">${L.date}</span></div>
+    <div class="route"><div><div class="ap">${L.a}</div><div class="tm">${L.at}</div><div class="zz">${L.az}</div></div><div class="mid">${plane}${L.dur}</div><div class="r"><div class="ap">${L.b}</div><div class="tm">${L.bt}</div><div class="zz">${L.bz}</div></div></div>
+    <div class="status" style="color:${t < L.start ? 'var(--turq)' : t < L.end ? 'var(--coral)' : '#1fa66a'}">${st}</div>${L.note}</div>`;
+  }).join('');
+}
+$('liveLinks').innerHTML = [['BA1383', 'https://www.flightaware.com/live/flight/BAW1383'], ['VS187', 'https://www.flightaware.com/live/flight/VIR187'], ['VS78', 'https://www.flightaware.com/live/flight/VIR78'], ['Virgin Atlantic', 'https://www.virginatlantic.com/flight-status'], ['British Airways', 'https://www.britishairways.com/travel/flightstatus/public/en_gb']].map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('');
+
+/* ---------- places ---------- */
+const HOTEL = { lat: 13.0649, lng: -59.5633 };
+const CATS = {
+  hotel: ['Hotel', '#0b3c8c', '🏨'], beach: ['Beaches', '#16b3c4', '🏖️'], eat: ['Eat', '#ff7a45', '🍽️'], drink: ['Drink', '#ff5d73', '🍹'],
+  shop: ['Shops & cash', '#1fa66a', '🛒'], do: ['See & do', '#7a3cff', '⭐'], bus: ['Getting around', '#c8a000', '🚌']
+};
+const P = [
+  ['hotel', 'Sandals Barbados', 13.0649, -59.5633, 'Your home for the honeymoon, on Dover Beach. Front desk 246-620-3600.'],
+  ['hotel', 'Sandals Royal Barbados', 13.0641, -59.5603, 'Sister resort next door, a short walk along the beach. You can use all its restaurants, bars and pools too.'],
+  ['beach', 'Dover Beach', 13.0660, -59.5672, 'Right outside the door. Soft white sand, calm water, beach bars and water sports. Great at sunset.'],
+  ['beach', 'Maxwell Beach', 13.0632, -59.5562, 'In front of Sandals Royal. A quieter stretch that\'s good for a long walk.'],
+  ['beach', 'Worthing Beach', 13.0702, -59.5858, 'A lovely calm-water swimming beach, about 2.5km west along the coast.'],
+  ['beach', 'Accra (Rockley) Beach', 13.0726, -59.5898, 'Lively beach with vendors, the boardwalk and snack bars. About 3km west.'],
+  ['beach', 'Miami Beach (Enterprise)', 13.0560, -59.5385, 'Locals\' favourite past Oistins. One side is calm, the other has waves. Food vans at weekends.'],
+  ['beach', 'Carlisle Bay', 13.0885, -59.6100, 'Turquoise bay near Bridgetown where the catamaran trips stop to swim with turtles over shipwrecks.'],
+  ['beach', 'Silver Sands', 13.0462, -59.5150, 'Windy south-point beach where the kitesurfers and windsurfers go.'],
+  ['eat', 'Café Sol', 13.0697, -59.5752, 'Mexican grill and famous margaritas at the western entrance of the Gap. Lively and fun. 246-420-7655'],
+  ['eat', 'Primo Bar & Bistro', 13.0672, -59.5706, 'Seafood and Mediterranean food by the water. A perfect special-occasion or birthday dinner. 246-573-7777'],
+  ['eat', 'Castaways', 13.0688, -59.5735, 'Oceanfront bar and grill with views over St Lawrence Bay.'],
+  ['eat', 'Oistins Fish Fry (Bay Garden)', 13.0630, -59.5435, 'Barbados\' best night out: grilled marlin, flying fish and macaroni pie, with music and dancing. Busiest on Friday from about 7pm, calmer on Saturday.'],
+  ['drink', 'Cocktail Kitchen', 13.0676, -59.5719, 'Buzzy cocktail bar on the main strip opposite the church, with a rooftop deck.'],
+  ['drink', 'St Lawrence Gap strip', 13.0682, -59.5726, '“The Gap”: about a mile of bars, live music, clubs and restaurants, a short walk west of Sandals.'],
+  ['drink', 'Harbour Lights', 13.0874, -59.6080, 'Famous beach club in Bridgetown for a big night out. 246-436-7225'],
+  ['shop', 'Dover Market', 13.0664, -59.5655, 'Mini-market at the east end of the Gap with snacks, sun cream, drinks and a deli. The closest shop.'],
+  ['shop', 'Gap Convenience Store', 13.0695, -59.5745, 'Mini-market at the west end of the Gap.'],
+  ['shop', 'Scotiabank (ATM)', 13.0678, -59.5722, 'Bank with a cash machine in the middle of the Gap.'],
+  ['shop', 'Massy Stores Oistins', 13.0648, -59.5418, 'Big supermarket in Oistins, good for rum, local hot sauce and gifts.'],
+  ['shop', 'Chattel House Village', 13.0684, -59.5730, 'Colourful little shops in the Gap selling souvenirs and local crafts.'],
+  ['do', 'St Lawrence by-the-Sea church', 13.0675, -59.5715, 'The little church in the Gap. Lovely for Christmas Eve Midnight Mass.'],
+  ['do', 'Graeme Hall Nature Sanctuary', 13.0716, -59.5780, 'Wetland and mangroves just behind the Gap. Good for spotting birds.'],
+  ['do', 'Queen\'s Park, Bridgetown', 13.1010, -59.6115, 'Where Bajans gather in their finery on Christmas morning, with bands and choirs from about 6–11am.'],
+  ['do', 'Garrison Savannah', 13.0835, -59.6060, 'Historic racecourse with Boxing Day horse racing, and George Washington House next door.'],
+  ['do', 'Bridgetown', 13.0975, -59.6160, 'The capital, a UNESCO World Heritage site. Shopping on Broad Street, the Careenage and Parliament.'],
+  ['do', 'South Point Lighthouse', 13.0434, -59.5262, 'The island\'s southernmost tip, with wild Atlantic views.'],
+  ['bus', 'Grantley Adams Airport (BGI)', 13.0746, -59.4925, 'About 15 minutes away. Sandals transfers are included.'],
+  ['bus', 'Oistins bus terminal', 13.0655, -59.5440, 'Blue Transport Board buses and yellow minibuses go along the coast to Bridgetown from here.'],
+  ['bus', 'Bus stop on Highway 7', 13.0681, -59.5648, 'Flag down buses, minibuses and ZR vans towards Bridgetown (west) or Oistins (east). BDS$3.50, exact fare.']
+];
+const R = 6371e3, rad = x => x * Math.PI / 180;
+function dist(a, b) { const dLa = rad(b.lat - a.lat), dLo = rad(b.lng - a.lng); const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+function bearing(a, b) { const y = Math.sin(rad(b.lng - a.lng)) * Math.cos(rad(b.lat)); const x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lng - a.lng)); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
+const fmtD = m => m < 950 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
+const walk = m => m < 2500 ? ` · about ${Math.max(1, Math.round(m * 1.25 / 80))} min walk` : ` · about ${Math.max(5, Math.round(m * 1.3 / 500))} min by taxi`;
+
+/* ---------- explore ---------- */
+const EX = {
+  beaches: { t: 'Beaches & sea', items: P.filter(p => p[0] === 'beach').map(p => [p[1], p[4], { lat: p[2], lng: p[3] }]).concat([
+    ['Water sports at Sandals', 'Kayaks, paddleboards, Hobie Cats and snorkelling are included, and so is scuba diving for certified divers (up to two dives a day).'],
+    ['Catamaran & turtles', 'Half-day sails along the west coast with swimming among turtles and shipwrecks in Carlisle Bay, usually with lunch and a rum punch. Book through the Sandals tour desk.']]) },
+  eat: { t: 'Eat', items: P.filter(p => p[0] === 'eat').map(p => [p[1], p[4], { lat: p[2], lng: p[3] }]).concat([
+    ['Try these Bajan classics', 'Flying fish and cou-cou (the national dish), a flying fish cutter, macaroni pie, fish cakes and pudding & souse on Saturdays. At Christmas, look for great cake, jug-jug and sorrel.']]) },
+  drink: { t: 'Drink', items: P.filter(p => p[0] === 'drink').map(p => [p[1], p[4], { lat: p[2], lng: p[3] }]).concat([
+    ['Banks beer 🍺', 'The local lager, made at the Banks brewery near Bridgetown. Nigel\'s drink of the trip.'],
+    ['Rum punch & rum shops', 'Barbados is the birthplace of rum. Try a rum punch, a Mount Gay tasting, or a tiny local rum shop for real Bajan vibes.']]) },
+  do: { t: 'See & do', items: P.filter(p => p[0] === 'do').map(p => [p[1], p[4], { lat: p[2], lng: p[3] }]).concat([
+    ['Harrison\'s Cave', 'A tram ride through glittering limestone caves in the middle of the island. Barbados\' top-rated attraction. About 35–40 minutes by taxi.'],
+    ['Mount Gay Rum distillery', 'The world\'s oldest rum brand, with tastings about half an hour away.'],
+    ['St Nicholas Abbey', 'A 1650s plantation house with a steam train, rum and sugar-cane crushing in the north.'],
+    ['Hunte\'s Gardens', 'A magical jungle garden in a sinkhole, hosted by the eccentric Anthony Hunte.']]) },
+  bus: { t: 'Reggae buses & taxis', items: [
+    ['The “reggae buses” 🎶', 'The privately run <b>yellow minibuses</b> and white <b>ZR vans</b> blast reggae and soca as they zoom along Highway 7 to Bridgetown. It\'s an experience! Wave one down at any bus stop, pay <b>BDS$3.50</b> each and shout "Stop, driver!" when you want to get off. Most run until late evening.'],
+    ['#1 Bajan Bus', 'An open-air, reggae-coloured party bus for sightseeing and rum-shop tours. It\'s the fun way to see the island. Book through the tour desk.'],
+    ['Blue Transport Board buses', 'Big blue buses with a yellow stripe, also BDS$3.50 with exact fare only (Bajan money, no change given). Bridgetown is about 20–30 minutes away.'],
+    ['Taxis', 'Taxis have a "Z" on the number plate and no meters, so <b>agree the fare before you get in</b>. The airport-to-Dover fare is about BDS$53 (US$26.50). Drivers will give you their number for the trip back.'],
+    ['Walking', 'The Gap is a 5-minute walk west along the road (or the beach) from Sandals. Use the pavement on Highway 7, and remember traffic drives on the left like at home.']].map(x => [x[0], x[1]]).concat(P.filter(p => p[0] === 'bus').map(p => [p[1], p[4], { lat: p[2], lng: p[3] }])) }
+};
+let exCur = 'beaches';
+$('exTabs').innerHTML = Object.entries(EX).map(([k, v]) => `<button data-k="${k}">${v.t}</button>`).join('');
+$('exTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { exCur = b.dataset.k; renderEx(); } });
+const EXI = { beaches: '🏖️', eat: '🍽️', drink: '🍹', do: '⭐', bus: '🚌' };
+function renderEx() {
+  document.querySelectorAll('#exTabs button').forEach(b => b.classList.toggle('on', b.dataset.k === exCur));
+  const items = EX[exCur].items.slice().sort((a, b) => (a[2] ? dist(HOTEL, a[2]) : 1e9) - (b[2] ? dist(HOTEL, b[2]) : 1e9));
+  $('exList').innerHTML = `<div class="card">${items.map(([n, d, ll]) => { const m = ll ? dist(HOTEL, ll) : null; return `<div class="place"><div class="dot" style="background:light-dark(#eef6ff,#163565)">${EXI[exCur]}</div><h4>${esc(n)}</h4><p>${d}</p>${m != null ? `<div class="meta">${fmtD(m)}${walk(m)} · <a href="#mapPage" data-poi="${esc(n)}">show on map</a></div>` : ''}</div>`; }).join('')}</div>`;
+}
+$('exList').addEventListener('click', e => { const a = e.target.closest('[data-poi]'); if (a) { e.preventDefault(); go('mapPage'); focusPoi(a.dataset.poi); } });
+
+/* ---------- MAP ---------- */
+const LAT0 = 13.066, K = Math.cos(rad(LAT0)) * 1000 * 111.32; // px per degree lng (1px = 1m)
+const KY = 110.6 * 1000;
+const X = lng => (lng + 59.5633) * K, Y = lat => -(lat - 13.0649) * KY;
+const COAST = [[13.112, -59.6245], [13.105, -59.6235], [13.100, -59.6215], [13.0965, -59.6190], [13.0940, -59.6140], [13.0905, -59.6112], [13.0860, -59.6108], [13.0815, -59.6118], [13.0790, -59.6125], [13.0772, -59.6075], [13.0748, -59.6005], [13.0733, -59.5950], [13.0722, -59.5897], [13.0701, -59.5850], [13.0690, -59.5805], [13.0682, -59.5765], [13.0674, -59.5738], [13.0667, -59.5712], [13.0661, -59.5688], [13.0652, -59.5662], [13.0641, -59.5630], [13.0631, -59.5592], [13.0622, -59.5556], [13.0606, -59.5522], [13.0611, -59.5484], [13.0619, -59.5447], [13.0602, -59.5413], [13.0577, -59.5393], [13.0547, -59.5372], [13.0502, -59.5332], [13.0462, -59.5292], [13.0428, -59.5256], [13.0440, -59.5200], [13.0458, -59.5150], [13.0480, -59.5080], [13.0512, -59.5000], [13.0552, -59.4900], [13.0600, -59.4790], [13.0640, -59.4700]];
+const ROADS = [
+  { n: 'Highway 7', w: 9, pts: [[13.0962, -59.6135], [13.0885, -59.6055], [13.0812, -59.6020], [13.0776, -59.5995], [13.0749, -59.5940], [13.0739, -59.5895], [13.0729, -59.5842], [13.0713, -59.5792], [13.0701, -59.5756], [13.0693, -59.5712], [13.0687, -59.5672], [13.0681, -59.5648], [13.0671, -59.5600], [13.0664, -59.5545], [13.0659, -59.5488], [13.0655, -59.5445], [13.0646, -59.5385], [13.0640, -59.5320], [13.0660, -59.5200], [13.0700, -59.5060], [13.0735, -59.4960]] },
+  { n: 'St Lawrence Gap', w: 6, pts: [[13.0701, -59.5756], [13.0693, -59.5746], [13.0685, -59.5730], [13.0678, -59.5718], [13.0671, -59.5700], [13.0666, -59.5680], [13.0664, -59.5662], [13.0670, -59.5652], [13.0681, -59.5648]] },
+  { n: 'Dover Rd', w: 5, pts: [[13.0664, -59.5662], [13.0656, -59.5645], [13.0652, -59.5630], [13.0660, -59.5605], [13.0671, -59.5600]] },
+  { n: 'Maxwell Coast Rd', w: 5, pts: [[13.0664, -59.5545], [13.0640, -59.5570], [13.0636, -59.5600]] }
+];
+let view = { x: 0, y: 0, s: 0.18 }, mapBuilt = false, catFilter = 'all', me = null, selPoi = null;
+const svg = $('map');
+function buildMap() {
+  const land = COAST.map(([la, lo]) => `${X(lo).toFixed(1)},${Y(la).toFixed(1)}`).join(' ');
+  const lastX = X(COAST[COAST.length - 1][1]), topY = Y(13.13);
+  const landPath = `M${land.split(' ')[0]} L${land} L${(lastX + 3000).toFixed(0)},${Y(13.064).toFixed(0)} L${(lastX + 3000).toFixed(0)},${topY.toFixed(0)} L${X(-59.6245).toFixed(0)},${topY.toFixed(0)} Z`;
+  const road = r => `<polyline points="${r.pts.map(([la, lo]) => X(lo).toFixed(1) + ',' + Y(la).toFixed(1)).join(' ')}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  svg.innerHTML = `<g id="mv">
+    <rect x="-9000" y="-9000" width="20000" height="20000" style="fill:light-dark(#9fdcec,#0e3a63)"/>
+    <path d="${landPath}" fill="#f6ebcf" stroke="#f2d89a" stroke-width="30" stroke-linejoin="round"/>
+    <path d="${landPath}" style="fill:light-dark(#e9f2dc,#24402f)"/>
+    ${ROADS.map(r => road(r) + ` stroke="#fff" stroke-width="${r.w * 2.2}"/>`).join('')}
+    ${ROADS.map(r => road(r) + ` stroke="${r.n === 'Highway 7' ? '#ffd56b' : '#ffffff'}" stroke-width="${r.w * 1.4}"/>`).join('')}
+    ${ROADS.map(r => road(r) + ` stroke="#c9b98a" stroke-width="1" opacity=".6"/>`).join('')}
+    <g id="labels"></g><g id="pois"></g><g id="meG"></g></g>`;
+  mapBuilt = true;
+}
+function lab(x, y, t, size, col = '#55708f', it) { return `<text x="${x}" y="${y}" font-size="${size}" fill="${col}" text-anchor="middle" ${it ? 'font-style="italic"' : ''} font-weight="800">${t}</text>`; }
+function drawMap() {
+  if (!mapBuilt) buildMap();
+  const W = svg.clientWidth || 360, H = svg.clientHeight || 400;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('mv').setAttribute('transform', `translate(${W / 2 + view.x} ${H / 2 + view.y}) scale(${view.s})`);
+  const s = view.s, fs = 13 / s, r = 11 / s;
+  $('labels').innerHTML = lab(X(-59.575), Y(13.060), 'Caribbean Sea', 16 / s, '#2a7fa8', 1) + lab(X(-59.548), Y(13.0715), 'Highway 7', 11 / s, '#8a6d1c') + (s < .5 ? lab(X(-59.612), Y(13.104), 'BRIDGETOWN', 13 / s, '#5b6f8a') + lab(X(-59.586), Y(13.077), 'Rockley · Worthing', 11 / s) + lab(X(-59.544), Y(13.068), 'OISTINS', 12 / s) : '') + lab(X(-59.5715), Y(13.0693), 'The Gap', 12 / s, '#b4243f');
+  const vis = P.filter(p => catFilter === 'all' || p[0] === catFilter || p[0] === 'hotel');
+  $('pois').innerHTML = vis.map(p => { const [c, n, la, lo] = p, col = CATS[c][1], big = n === 'Sandals Barbados', rr = big ? r * 1.5 : r; return `<g class="poi" data-n="${esc(n)}" transform="translate(${X(lo)} ${Y(la)})" style="cursor:pointer"><circle r="${rr + 2 / s}" fill="#fff"/><circle r="${rr}" fill="${col}"/>${big ? `<path d="M0 ${-rr * .5} l${rr * .55} ${rr * .45} v${rr * .55} h${-rr * 1.1} v${-rr * .55}z" fill="#fff"/>` : `<circle r="${rr * .35}" fill="#fff"/>`}${(s > .35 || big || selPoi === n) ? `<text y="${-rr - 5 / s}" font-size="${(big ? 14 : 12) / s}" text-anchor="middle" fill="${col}" font-weight="800">${esc(n)}</text>` : ''}</g>`; }).join('');
+  $('meG').innerHTML = me ? `<circle cx="${X(me.lng)}" cy="${Y(me.lat)}" r="${Math.max(me.acc || 30, 8 / s)}" fill="rgba(40,120,255,.15)" stroke="rgba(40,120,255,.4)" stroke-width="${1 / s}"/><circle cx="${X(me.lng)}" cy="${Y(me.lat)}" r="${8 / s}" fill="#2a7bff" stroke="#fff" stroke-width="${3 / s}"/>` : '';
+}
+$('filters').innerHTML = `<button data-c="all" class="on">All</button>` + Object.entries(CATS).filter(([k]) => k !== 'hotel').map(([k, v]) => `<button data-c="${k}">${v[0]}</button>`).join('');
+$('filters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; catFilter = b.dataset.c; document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b)); drawMap(); });
+function center(lat, lng, s) { view.s = s || view.s; view.x = -X(lng) * view.s; view.y = -Y(lat) * view.s; drawMap(); }
+function focusPoi(n) { const p = P.find(q => q[1] === n); if (!p) return; selPoi = n; center(p[2], p[3], .55); showPoi(p); }
+function showPoi(p) {
+  const m = dist(HOTEL, { lat: p[2], lng: p[3] }), c = $('poiCard');
+  c.style.display = 'block';
+  c.innerHTML = `<span class="pill" style="background:${CATS[p[0]][1]};color:#fff">${CATS[p[0]][0]}</span><h3 style="margin-top:6px">${esc(p[1])}</h3><p style="margin:0">${esc(p[4])}</p><p class="small" style="margin-bottom:0">${p[1] === 'Sandals Barbados' ? 'Home sweet home.' : fmtD(m) + ' from Sandals' + walk(m)}${me ? ' · ' + fmtD(dist(me, { lat: p[2], lng: p[3] })) + ' from you now' : ''}</p>`;
+}
+// pan / zoom
+let ptrs = new Map(), last = null, moved = 0;
+svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; last = null; });
+svg.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return; const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 1) { view.x += e.clientX - prev.x; view.y += e.clientY - prev.y; moved += Math.abs(e.clientX - prev.x) + Math.abs(e.clientY - prev.y); }
+  else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (last) zoomAt(d / last, (a.x + b.x) / 2, (a.y + b.y) / 2); last = d; moved = 99; }
+  drawMap();
+});
+const endP = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) last = null; };
+svg.addEventListener('pointerup', e => { endP(e); if (moved < 6) { const g = e.target.closest('.poi'); if (g) { selPoi = g.dataset.n; showPoi(P.find(p => p[1] === g.dataset.n)); drawMap(); } } });
+svg.addEventListener('pointercancel', endP);
+svg.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY); drawMap(); }, { passive: false });
+function zoomAt(f, cx, cy) {
+  const ns = Math.min(3, Math.max(.06, view.s * f)); f = ns / view.s;
+  const r = svg.getBoundingClientRect(), px = cx - r.left - r.width / 2, py = cy - r.top - r.height / 2;
+  view.x = px - (px - view.x) * f; view.y = py - (py - view.y) * f; view.s = ns;
+}
+$('zin').onclick = () => { zoomAt(1.5, ...mid()); drawMap(); };
+$('zout').onclick = () => { zoomAt(1 / 1.5, ...mid()); drawMap(); };
+const mid = () => { const r = svg.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+$('zhome').onclick = () => center(HOTEL.lat, HOTEL.lng, .5);
+$('zme').onclick = () => me ? center(me.lat, me.lng, .5) : findMe();
+// GPS + compass
+let watchId = null, heading = null;
+function findMe() {
+  if (!navigator.geolocation) { $('homeHint').textContent = 'Location isn\'t available on this device.'; return; }
+  $('homeHint').textContent = 'Finding you… (works without data, it may take a moment)';
+  try {
+    if (watchId != null) navigator.geolocation.clearWatch(watchId);
+    watchId = navigator.geolocation.watchPosition(p => {
+      me = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy };
+      updateHome(); if ($('mapPage').classList.contains('on')) drawMap();
+    }, err => { $('homeHint').textContent = err.code === 1 ? 'Location permission was declined. You can allow it in your phone settings.' : 'Couldn\'t get a GPS fix. Try stepping outside.'; }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+  } catch (e) { $('homeHint').textContent = 'Location isn\'t available in this preview. It works once the app is installed.'; }
+}
+function updateHome() {
+  if (!me) return;
+  const d = dist(me, HOTEL), b = bearing(me, HOTEL);
+  const dirs = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+  $('homeDist').textContent = fmtD(d);
+  $('homeHint').textContent = d < 120 ? 'You\'re home! 🏨💛' : `Sandals is to the ${dirs[Math.round(b / 45) % 8]}${walk(d)}.` + (d > 3000 ? ' Best to grab a taxi.' : '') + (heading == null ? ' The arrow points that way with the top of the screen as north.' : '');
+  $('arrow').style.transform = `rotate(${b - (heading || 0)}deg)`;
+}
+$('findMe').onclick = () => { findMe(); };
+$('compassBtn').onclick = async () => {
+  try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') return; } } catch (e) {}
+  const h = e => { const hd = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute && e.alpha != null ? 360 - e.alpha : null); if (hd != null) { heading = hd; updateHome(); } };
+  addEventListener('deviceorientationabsolute', h); addEventListener('deviceorientation', h);
+  if (!me) findMe();
+  $('compassBtn').textContent = 'Compass on ✓';
+};
+$('taxiBtn').onclick = () => { const w = $('taxiCardWrap'); w.hidden = !w.hidden; if (!w.hidden) w.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+addEventListener('resize', () => { if ($('mapPage').classList.contains('on')) drawMap(); });
+
+/* ---------- Bajan ---------- */
+const PHR = [
+  ['Cheese on bread!', 'Wow! Said with lots of feeling, good or bad.'], ['Wuh part you is?', 'Where are you?'], ['Wa gine on?', 'What\'s going on? / You must be joking!'],
+  ['Wunna', 'You all, as in "Wunna want a drink?"'], ['I gine by de beach', 'I\'m going to the beach.'], ['Fuh true', 'Really? / Indeed.'],
+  ['Wuk up', 'To dance, winding your waist and hips. Expect it in the Gap!'], ['Caw blen!', 'Oh shoot! Oh my!'], ['Me nah able', 'I can\'t cope. I\'m not up to it.'],
+  ['Come\'a', 'Come here!'], ['Ef greedy wait, hot wud cool', 'Proverb: patience will be rewarded.'], ['De', 'The, as in "De sea nice, nuh?"'],
+  ['A cutter', 'A sandwich in a salt bread roll. Try a flying fish cutter!'], ['Liming', 'Hanging out and relaxing with friends.'], ['Bajan', 'Someone or something from Barbados.'],
+  ['Good morning!', 'Always greet first. It\'s good manners and opens every door.']
+];
+$('phrases').innerHTML = '<h3>Phrasebook</h3>' + PHR.map((p, i) => `<div class="phr"><b>${esc(p[0])}</b><span>${esc(p[1])}</span><button data-i="${i}" aria-label="Say ${esc(p[0])}">▶</button></div>`).join('');
+$('phrases').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; say(PHR[+b.dataset.i][0]); });
+function say(t) { try { const u = new SpeechSynthesisUtterance(t); u.rate = .9; const v = speechSynthesis.getVoices().find(v => /en[-_](JM|TT|BB|GB)/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+let qScore = store.get('qscore', 0);
+function quiz() {
+  const i = Math.floor(Math.random() * PHR.length), opts = [i]; while (opts.length < 3) { const j = Math.floor(Math.random() * PHR.length); if (!opts.includes(j)) opts.push(j); }
+  opts.sort(() => Math.random() - .5);
+  $('quiz').innerHTML = `<div class="small">Quick quiz · score ${qScore}</div><div class="q">“${esc(PHR[i][0])}”</div><div class="opts">${opts.map(j => `<button data-j="${j}" data-ok="${j === i}">${esc(PHR[j][1])}</button>`).join('')}</div>`;
+}
+$('quiz').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || $('quiz').dataset.lock) return; $('quiz').dataset.lock = 1; const ok = b.dataset.ok === 'true'; b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $('quiz').querySelector('[data-ok=true]').classList.add('right'); else { qScore++; store.set('qscore', qScore); hearts(b); } setTimeout(() => { delete $('quiz').dataset.lock; quiz(); }, 1300); });
+
+/* ---------- spend ---------- */
+const SCAT = ['Drinks', 'Food', 'Taxis & buses', 'Trips & activities', 'Gifts & shopping', 'Spa & treats', 'Tips', 'Other'];
+$('spCat').innerHTML = SCAT.map(c => `<option>${c}</option>`).join('');
+let rate = store.get('rate', 2.66); // BDS$ per £1
+let who = 'Charlotte';
+$('spWho').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; who = b.dataset.v; $('spWho').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+const toBBD = (a, c) => c === 'BBD' ? a : c === 'USD' ? a * 2 : a * rate;
+function renderSpend() {
+  const L = store.get('spend', []);
+  const tot = L.reduce((s, x) => s + toBBD(x.a, x.c), 0), byW = w => L.filter(x => x.w === w).reduce((s, x) => s + toBBD(x.a, x.c), 0);
+  $('rateShow').textContent = rate.toFixed(2);
+  $('totals').innerHTML = `<div>Total<b>£${(tot / rate).toFixed(2)}</b><span class="small" style="color:#dfe9ff">BDS$${tot.toFixed(2)}</span></div><div>Charlotte<b>£${(byW('Charlotte') / rate).toFixed(2)}</b></div><div>Nigel<b>£${(byW('Nigel') / rate).toFixed(2)}</b></div>`;
+  const byC = SCAT.map(c => [c, L.filter(x => x.k === c).reduce((s, x) => s + toBBD(x.a, x.c), 0)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const mx = Math.max(1, ...byC.map(x => x[1]));
+  $('bars').innerHTML = byC.map(([c, v]) => `<div class="b"><span>${c}</span><i style="width:${(v / mx * 100).toFixed(1)}%"></i><b>£${(v / rate).toFixed(0)}</b></div>`).join('');
+  $('spendList').innerHTML = L.slice().reverse().map(x => `<div class="ent"><b>${esc(x.d || x.k)}</b><span>${x.c === 'GBP' ? '£' : x.c === 'USD' ? 'US$' : 'BDS$'}${(+x.a).toFixed(2)}</span><button class="x" data-id="${x.id}" aria-label="Delete">×</button><div class="sub">${esc(x.k)} · ${esc(x.w)} · ${new Date(x.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · ≈ £${(toBBD(x.a, x.c) / rate).toFixed(2)}</div></div>`).join('') || '<p class="muted">Nothing spent yet. It\'s all inclusive, after all! 😄</p>';
+}
+$('spendForm').addEventListener('submit', e => {
+  e.preventDefault(); const a = parseFloat($('spAmt').value); if (!(a > 0)) return;
+  const L = store.get('spend', []); L.push({ id: Date.now(), t: Date.now(), a, c: $('spCur').value, k: $('spCat').value, d: $('spWhat').value.trim(), w: who }); store.set('spend', L);
+  $('spAmt').value = ''; $('spWhat').value = ''; renderSpend();
+});
+$('spendList').addEventListener('click', e => { const b = e.target.closest('.x'); if (!b) return; store.set('spend', store.get('spend', []).filter(x => x.id !== +b.dataset.id)); renderSpend(); });
+$('rateBtn').onclick = () => {
+  popup(`<h2>Exchange rate</h2><p class="muted">How many Barbados dollars to £1? Check the rate on your bank app. In December 2026 it's about 2.66.</p><input id="rateIn" type="number" step="0.01" inputmode="decimal" value="${rate}"><div class="row" style="margin-top:12px;justify-content:center"><button class="btn" id="rateOk">Save</button><button class="btn alt" id="popClose">Cancel</button></div>`);
+  $('rateOk').onclick = () => { const v = parseFloat($('rateIn').value); if (v > 0) { rate = v; store.set('rate', v); renderSpend(); } closePop(); };
+};
+
+/* ---------- notes ---------- */
+function renderNotes() {
+  const N = store.get('notes', []);
+  $('noteList').innerHTML = N.slice().reverse().map(n => `<div class="note"><div class="nm"><span>${new Date(n.t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><button class="x" data-id="${n.id}" style="border:0;background:none;color:var(--soft);min-height:24px">delete</button></div>${esc(n.x)}</div>`).join('');
+}
+$('noteAdd').onclick = () => { const x = $('noteTxt').value.trim(); if (!x) return; const N = store.get('notes', []); N.push({ id: Date.now(), t: Date.now(), x }); store.set('notes', N); $('noteTxt').value = ''; renderNotes(); };
+$('noteList').addEventListener('click', e => { const b = e.target.closest('.x'); if (!b) return; store.set('notes', store.get('notes', []).filter(n => n.id !== +b.dataset.id)); renderNotes(); });
+
+/* ---------- popups ---------- */
+function popup(html) { $('popBox').innerHTML = html; $('pop').classList.add('on'); const c = $('popClose'); if (c) c.onclick = closePop; }
+function closePop() { $('pop').classList.remove('on'); }
+$('pop').addEventListener('click', e => { if (e.target === $('pop')) closePop(); });
+const DRINKS = {
+  C: [['Time for a vodka, Charlotte! 🍸', 'The sun is shining and you\'re on honeymoon. Vodka and coconut water, anyone?'], ['Charlotte, your vodka is calling 🍸', 'Doctor\'s orders: one vodka, ice, and a sea view.'], ['Vodka o\'clock! 🍸', 'Nigel, be a dear and fetch your wife a vodka.']],
+  N: [['Beer o\'clock, Nigel! 🍺', 'Grab an ice-cold Banks, the local lager. You\'ve earned it.'], ['Nigel, it\'s time for a beer 🍺', 'Somewhere it\'s 5 o\'clock… and here it\'s paradise.'], ['Cold one, Nigel? 🍺', 'Banks, Deputy or a Stag. Barbados beers are calling.']]
+};
+let drinkTurn = store.get('drinkTurn', 'C');
+function drinkPop() {
+  const L = DRINKS[drinkTurn], [h, p] = L[Math.floor(Math.random() * L.length)]; drinkTurn = drinkTurn === 'C' ? 'N' : 'C'; store.set('drinkTurn', drinkTurn); store.set('lastDrink', now());
+  popup(`<div class="art">${ART.clink()}</div><h2>${h}</h2><p class="muted">${p}</p><button class="btn coral" id="cheers">Cheers! 🥂</button>`);
+  $('cheers').onclick = () => { closePop(); fireworks(2200); };
+}
+/* ---------- cat peeks ---------- */
+const CATMSG = { luna: ['Luna says hi from Leia & Tom\'s! 🖤', 'Luna (Leia & Tom\'s cat) waves 🐾', 'Luna: “Is it sunny there?”', 'Luna approves of this honeymoon'], olive: ['Olive says hi from Leia & Tom\'s! 🐾', 'Olive (Leia & Tom\'s cat) peeks in', 'Olive is judging your tan 😼', 'Olive sends a slow blink 😽'] };
+let peekEl = null;
+function catPeek(force) {
+  if ((!force && !store.get('optCats', true)) || peekEl || $('pop').classList.contains('on')) return;
+  const who = Math.random() < .5 ? 'luna' : 'olive', side = ['b', 'b', 'l', 'r'][Math.floor(Math.random() * 4)];
+  const el = document.createElement('div'); el.className = 'peek ' + side;
+  if (side === 'b') el.style.left = (10 + Math.random() * 60) + '%'; else el.style.top = (25 + Math.random() * 45) + '%';
+  const f = festMode(); const msg = CATMSG[who][Math.floor(Math.random() * 4)];
+  el.innerHTML = `<div class="bubble">${msg}</div>` + ART[who]({ hat: f === 'xmas' ? 'santa' : f ? 'party' : '', blep: who === 'luna' && Math.random() < .5 });
+  el.onclick = e => { hearts(el); el.querySelector('.bubble').textContent = who === 'luna' ? 'Purrrr… 💕' : 'Mrrp! 💕'; };
+  document.body.appendChild(el); peekEl = el;
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+  setTimeout(() => { el.classList.remove('in'); setTimeout(() => { el.remove(); peekEl = null; }, 1000); }, 6500);
+}
+function hearts(el) { const r = el.getBoundingClientRect(); for (let i = 0; i < 6; i++) { const h = document.createElement('div'); h.className = 'heart'; h.textContent = ['💕', '❤️', '💛', '✨'][i % 4]; h.style.left = (r.left + r.width / 2 + (Math.random() * 80 - 40)) + 'px'; h.style.top = (r.top + Math.random() * 20) + 'px'; h.style.animationDelay = i * 80 + 'ms'; document.body.appendChild(h); setTimeout(() => h.remove(), 1800); } }
+/* ---------- fireworks ---------- */
+const cv = $('fx'), cx = cv.getContext('2d'); let parts = [], fwUntil = 0, fwCols = null, raf = null;
+function fireworks(ms = 4000, cols) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  fwUntil = Math.max(fwUntil, now() + ms); fwCols = cols || null; if (!raf) loop();
+}
+function burst() {
+  const W = cv.width, H = cv.height, x = W * (.15 + Math.random() * .7), y = H * (.12 + Math.random() * .35);
+  const pal = fwCols || ['#ffc726', '#ff5d73', '#16b3c4', '#ffffff', '#b98bff', '#7dffb2'], c = pal[Math.floor(Math.random() * pal.length)];
+  const n = 60 + Math.random() * 40; for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n, sp = (1.5 + Math.random() * 3.5) * devicePixelRatio; parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, l: 1, c }); }
+}
+function loop() {
+  cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
+  const step = () => {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    if (now() < fwUntil && Math.random() < .08) burst();
+    parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .04 * devicePixelRatio; p.vx *= .985; p.l -= .012; cx.globalAlpha = Math.max(0, p.l); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, 2.2 * devicePixelRatio, 0, 7); cx.fill(); });
+    parts = parts.filter(p => p.l > 0);
+    if (parts.length || now() < fwUntil) raf = requestAnimationFrame(step); else { raf = null; cx.clearRect(0, 0, cv.width, cv.height); }
+  };
+  burst(); raf = requestAnimationFrame(step);
+}
+
+/* ---------- surprise scheduler ---------- */
+function surprises() {
+  const h = bbNow().getUTCHours(), t = now();
+  if (store.get('optDrinks', true) && h >= 12 && h < 22 && t - store.get('lastDrink', 0) > 40 * 60e3 && !$('pop').classList.contains('on') && Math.random() < .12) drinkPop();
+}
+let nextCat = now() + 180e3 + Math.random() * 300e3; // rare: first after 3–8 min
+setInterval(() => { if (document.hidden) return; if (now() > nextCat) { catPeek(); nextCat = now() + 15 * 60e3 + Math.random() * 20 * 60e3; } }, 5000);
+setInterval(() => { if (!document.hidden) surprises(); }, 60e3);
+setTimeout(() => { const h = bbNow().getUTCHours(); if (store.get('optDrinks', true) && h >= 16 && h < 22 && now() - store.get('lastDrink', 0) > 2 * 3600e3) drinkPop(); }, 9000);
+
+/* ---------- settings ---------- */
+$('optCats').checked = store.get('optCats', true); $('optDrinks').checked = store.get('optDrinks', true);
+$('optCats').onchange = e => store.set('optCats', e.target.checked); $('optDrinks').onchange = e => store.set('optDrinks', e.target.checked);
+document.querySelectorAll('[data-prev]').forEach(b => b.onclick = () => { preview = b.dataset.prev === 'off' ? null : b.dataset.prev; store.set('preview', preview); lastFest = 'x'; renderFest(); go('home'); });
+$('pvCat').onclick = () => catPeek(true); $('pvDrink').onclick = drinkPop; $('pvFw').onclick = () => fireworks(5000);
+
+/* ---------- install / offline ---------- */
+function setupInstall() {
+  const url = location.href.split('#')[0];
+  try { const q = qrcode(0, 'M'); q.addData(url); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { $('qr').textContent = 'QR unavailable'; }
+  $('qrUrl').textContent = url;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), and = /android/i.test(navigator.userAgent);
+  $('platIos').classList.toggle('me', ios); $('platAnd').classList.toggle('me', and);
+  checkReady();
+}
+async function checkReady() {
+  const el = $('readyState');
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (!('serviceWorker' in navigator)) { el.textContent = 'This browser can\'t save the app for offline use. Open the link in Safari (iPhone) or Chrome (Android).'; return; }
+  try {
+    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, r) => setTimeout(r, 6000))]);
+    const has = (await caches.match(location.href.split('#')[0])) || (await caches.match('./index.html')) || (await caches.match('./'));
+    el.textContent = standalone ? 'Installed and ready offline ✓' : (reg && has ? 'Ready to use offline ✓ Now add it to your home screen.' : 'Saving for offline…');
+    el.style.color = '#1fa66a'; $('offline').hidden = false;
+  } catch (e) { el.textContent = 'Offline saving isn\'t available on this link. Use the hosted link from Tom.'; }
+}
+let deferred = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('installBtn').hidden = false; });
+$('installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('installBtn').hidden = true; };
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  try { navigator.serviceWorker.register('sw.js').then(() => { $('offline').hidden = false; }).catch(() => {}); } catch (e) {}
+}
+
+/* ---------- boot ---------- */
+function tick() { clocks(); renderCountdowns(); if ($('flights').classList.contains('on')) renderLegs(); }
+renderFest(); renderToday(); renderBucket(); renderLegs(); renderEx(); quiz(); renderSpend(); renderNotes(); tick();
+setInterval(tick, 1000); setInterval(() => { renderFest(); renderToday(); }, 60e3);
+go(location.hash.slice(1) || 'home', false);
+center(HOTEL.lat, HOTEL.lng, .3);
+}
+</script>
+</body>
+</html>
