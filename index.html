@@ -3337,13 +3337,20 @@ function setupInstall() {
 async function checkReady() {
   const el = $('readyState');
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  if (!('serviceWorker' in navigator)) { el.textContent = 'This browser can\'t save the app for offline use. Open the link in Safari (iPhone) or Chrome (Android).'; return; }
-  try {
-    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, r) => setTimeout(r, 6000))]);
-    const has = (await caches.match(location.href.split('#')[0])) || (await caches.match('./index.html')) || (await caches.match('./'));
-    el.textContent = standalone ? 'Installed and ready offline ✓' : (reg && has ? 'Ready to use offline ✓ Now add it to your home screen.' : 'Saving for offline…');
-    el.style.color = '#1fa66a'; $('offline').hidden = false;
-  } catch (e) { el.textContent = 'Offline saving isn\'t available on this link. Use the hosted link from Tom.'; }
+  if (!('serviceWorker' in navigator) || !window.caches) { el.textContent = 'This browser can\'t save the app for offline use. Open the link in Safari (iPhone) or Chrome (Android).'; return; }
+  el.textContent = 'Saving for offline…'; el.style.color = '';
+  for (let i = 0; i < 20; i++) {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const keys = await caches.keys();
+      if (reg && reg.active && keys.some(k => k.startsWith('honeymoon'))) {
+        el.textContent = standalone ? 'Installed and ready offline ✓' : 'Ready to use offline ✓ Now add it to your home screen.';
+        el.style.color = '#1fa66a'; $('offline').hidden = false; return;
+      }
+    } catch (e) {}
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  el.textContent = 'Still saving… keep this page open for a moment, then refresh.';
 }
 let deferred = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('installBtn').hidden = false; });
